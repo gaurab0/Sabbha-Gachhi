@@ -366,12 +366,21 @@ _EMAIL_BACKEND = (
     if _SMTP_OPTIONS
     else 'django.core.mail.backends.console.EmailBackend'
 )
+_EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', _EMAIL_BACKEND).strip() or _EMAIL_BACKEND
 MAILERS = {
     'default': {
         'BACKEND': _EMAIL_BACKEND,
-        **({'OPTIONS': _SMTP_OPTIONS} if _SMTP_OPTIONS else {}),
+        **(
+            {'OPTIONS': _SMTP_OPTIONS}
+            if _SMTP_OPTIONS and _EMAIL_BACKEND == 'django.core.mail.backends.smtp.EmailBackend'
+            else {}
+        ),
     },
 }
+
+REGISTRATION_APPROVAL_MODE = os.environ.get(
+    'REGISTRATION_APPROVAL_MODE', 'manual'
+).strip().lower()
 
 def _noreply_from_email() -> str:
     """Sender identity: full DEFAULT_FROM_EMAIL wins, else build noreply@<domain>.

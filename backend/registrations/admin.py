@@ -72,15 +72,21 @@ class RegistrationAdmin(admin.ModelAdmin):
         # signals in signals.py never fire, and the automated matching engine
         # would silently never run for these registrations.
         count = 0
+        failures = []
         for reg in queryset:
             if reg.verification_status != Registration.VerificationStatus.VERIFIED:
                 reg.verification_status = Registration.VerificationStatus.VERIFIED
-                reg.save()
-                count += 1
-        self.message_user(
-            request,
-            f"Verified {count} registration(s). Automated matching has been triggered for each.",
-        )
+                try:
+                    reg.save()
+                    count += 1
+                except Exception as exc:
+                    failures.append(f"{reg.pk}: {exc}")
+        message = f"Verified {count} registration(s)."
+        if failures:
+            message += " Failed: " + "; ".join(failures)
+        else:
+            message += " Automated matching has been triggered for each."
+        self.message_user(request, message)
 
 
 @admin.register(MatchProposal)

@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
 
@@ -41,4 +42,7 @@ def _run_matching_after_verification(sender, instance, created, **kwargs):
 
     if getattr(instance, "_just_became_verified", False):
         from .tasks import run_matching_engine_task
-        run_matching_engine_task.delay(instance.pk)
+        registration_id = str(instance.pk)
+        transaction.on_commit(
+            lambda: run_matching_engine_task.delay(registration_id)
+        )

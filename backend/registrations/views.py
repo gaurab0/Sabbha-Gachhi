@@ -38,10 +38,36 @@ class RegistrationCreateView(APIView):
         serializer = RegistrationCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         registration = serializer.save(owner=request.user)
+        if _should_auto_approve_registration(request.user, registration):
+            registration.verification_status = Registration.VerificationStatus.VERIFIED
+            registration.save()
         return Response(
             RegistrationCreatedSerializer(registration).data,
             status=status.HTTP_201_CREATED,
         )
+
+
+def _should_auto_approve_registration(user, registration):
+    """Apply the configured approval policy to a submitted registration."""
+    mode = getattr(settings, "REGISTRATION_APPROVAL_MODE", "manual")
+    if mode == "manual" or not user.email_verified:
+        return False
+    if mode == "auto":
+        return True
+    if mode == "hybrid":
+        required_fields = (
+            "guardian_name",
+            "guardian_relation_to_candidate",
+            "guardian_phone",
+            "candidate_full_name",
+            "candidate_gender",
+            "candidate_dob",
+            "consent_choice",
+            "consent_own_words",
+        )
+        complete = all(getattr(registration, field, None) for field in required_fields)
+        return complete and not (user.risk_flags or [])
+    return False
 
 
 class CandidatePhotoUploadView(APIView):

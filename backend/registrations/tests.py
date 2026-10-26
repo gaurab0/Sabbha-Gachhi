@@ -20,6 +20,7 @@ from django.utils import timezone
 from unittest import skip
 from unittest.mock import patch, MagicMock
 from django.contrib.auth import get_user_model
+from django.contrib import admin
 from rest_framework.test import APIClient
 
 from registrations.models import (
@@ -36,6 +37,109 @@ from registrations.matching_engine import (
 from registrations.matching_engine import create_automated_proposal
 from registrations.matching import find_matches_for, create_automated_proposal as create_auto_proposal_matching
 from registrations.sapinda import check_sapinda_conflict
+
+
+class RegistrationApprovalAndTaskSafetyTests(TestCase):
+    def _registration(
+        self,
+        email="task-safety@example.com",
+        gender=Registration.Gender.BRIDE,
+        verification_status=Registration.VerificationStatus.PENDING,
+        dob=date(1995, 6, 15),
+    ):
+        user = get_user_model().objects.create_user(
+            email=email, password="testpass", email_verified=True
+        )
+        return Registration.objects.create(
+            owner=user,
+            candidate_full_name="Task Safety",
+            candidate_gender=gender,
+            verification_status=verification_status,
+            candidate_dob=dob,
+            guardian_name="Guardian",
+            guardian_relation_to_candidate="Parent",
+            guardian_phone="1234567890",
+            consent_choice=Registration.ConsentChoice.AGREE,
+            consent_own_words="I consent to this registration.",
+        )
+
+    @patch("registrations.tasks.run_matching_engine_task.delay")
+    def test_verification_queues_string_id_once(self, mock_delay):
+        registration = self._registration()
+        with self.captureOnCommitCallbacks(execute=True):
+            registration.verification_status = Registration.VerificationStatus.VERIFIED
+            registration.save()
+        mock_delay.assert_called_once()
+        self.assertIsInstance(mock_delay.call_args.args[0], str)
+        self.assertEqual(mock_delay.call_args.args[0], str(registration.pk))
+
+        with self.captureOnCommitCallbacks(execute=True):
+            registration.save()
+        mock_delay.assert_called_once()
+
+    @patch("registrations.tasks.send_match_notification")
+    def test_matching_task_run_twice_creates_no_duplicate_rows(self, _mock_notify):
+        from registrations.tasks import run_matching_engine_task
+
+        registration = self._registration("task-idempotency@example.com")
+        self._registration(
+            "task-idempotency-candidate@example.com",
+            gender=Registration.Gender.GROOM,
+            verification_status=Registration.VerificationStatus.VERIFIED,
+            dob=date(1990, 6, 15),
+        )
+        run_matching_engine_task.run(str(registration.pk))
+        run_matching_engine_task.run(str(registration.pk))
+
+        self.assertEqual(Match.objects.filter(registration=registration).count(), 1)
+        self.assertEqual(MatchProposal.objects.filter(registration=registration).count(), 2)
+        self.assertEqual(MatchAttemptLog.objects.filter(registration=registration).count(), 1)
+
+    def test_admin_action_continues_after_save_error(self):
+        from registrations.admin import RegistrationAdmin
+
+        failing = MagicMock(pk="bad-registration", verification_status="pending")
+        failing.save.side_effect = RuntimeError("database write failed")
+        succeeding = MagicMock(pk="good-registration", verification_status="pending")
+        model_admin = RegistrationAdmin(Registration, admin.site)
+        request = MagicMock()
+        with patch.object(model_admin, "message_user") as message_user:
+            model_admin.mark_verified(request, [failing, succeeding])
+
+        failing.save.assert_called_once()
+        succeeding.save.assert_called_once()
+        self.assertIn("Verified 1 registration(s)", message_user.call_args.args[1])
+        self.assertIn("bad-registration: database write failed", message_user.call_args.args[1])
+
+    def test_approval_modes(self):
+        from types import SimpleNamespace
+        from registrations.views import _should_auto_approve_registration
+
+        complete = SimpleNamespace(
+            guardian_name="Guardian",
+            guardian_relation_to_candidate="Parent",
+            guardian_phone="1234567890",
+            candidate_full_name="Candidate",
+            candidate_gender=Registration.Gender.BRIDE,
+            candidate_dob=date(1995, 6, 15),
+            consent_choice=Registration.ConsentChoice.AGREE,
+            consent_own_words="I consent.",
+        )
+        verified_user = SimpleNamespace(email_verified=True, risk_flags=[])
+        unverified_user = SimpleNamespace(email_verified=False, risk_flags=[])
+
+        with override_settings(REGISTRATION_APPROVAL_MODE="manual"):
+            self.assertFalse(_should_auto_approve_registration(verified_user, complete))
+        with override_settings(REGISTRATION_APPROVAL_MODE="auto"):
+            self.assertTrue(_should_auto_approve_registration(verified_user, complete))
+            self.assertFalse(_should_auto_approve_registration(unverified_user, complete))
+        with override_settings(REGISTRATION_APPROVAL_MODE="hybrid"):
+            self.assertTrue(_should_auto_approve_registration(verified_user, complete))
+            self.assertFalse(_should_auto_approve_registration(
+                verified_user, SimpleNamespace(**{**complete.__dict__, "candidate_dob": None})
+            ))
+            flagged_user = SimpleNamespace(email_verified=True, risk_flags=["review"])
+            self.assertFalse(_should_auto_approve_registration(flagged_user, complete))
 
 
 def _make_registration(**kwargs):
@@ -115,32 +219,6 @@ class TestGotraExclusion(TestCase):
 
         filtered, gotra = _exclude_same_gotra(mock_queryset, user)
         self.assertEqual(gotra, "sharma")
-
-
-# ---------------------------------------------------------------------------
-# Test: idempotency on re-run
-# ---------------------------------------------------------------------------
-
-class TestIdempotency(TestCase):
-    """Re-running the engine for the same user should not duplicate matches."""
-
-    @patch('registrations.matching_engine.run_matching_engine')
-    @patch('registrations.tasks.send_match_notification')
-    def test_run_twice_no_duplicates(self, mock_notify, mock_engine):
-        """Calling the task twice should not create duplicate Match rows."""
-        from registrations.tasks import run_matching_engine_task
-
-        mock_engine.return_value = {
-            "pool_size": 5,
-            "post_gotra_size": 3,
-            "final_matches": [],
-            "audit_log": {"outcome": "no_eligible_candidate"},
-        }
-
-        run_matching_engine_task.delay(1)
-        run_matching_engine_task.delay(1)
-
-        self.assertEqual(mock_engine.call_count, 2)
 
 
 # ---------------------------------------------------------------------------
