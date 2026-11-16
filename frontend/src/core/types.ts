@@ -40,6 +40,8 @@ export interface GuardianDetails {
 
 export interface CandidateDetails {
   name: string
+  caste?: string
+  surname?: string
   gender: 'female' | 'male'
   age: number
   education: string
@@ -52,6 +54,8 @@ export interface CandidateDetails {
     preferredCities: string[]
     /** Gotras the family will not marry into (gotra + pravara restrictions). */
     excludedGotras: string[]
+    /** Require a shared caste or surname, in addition to mandatory gotra exclusion. */
+    sameCasteOrSurname?: boolean
     notes?: string
   }
 }

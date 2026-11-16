@@ -1,23 +1,15 @@
 import re
 import uuid
-from datetime import date
 
 from rest_framework import serializers
 
+from .age_validation import MIN_AGE, age_from_dob, validate_age_values
 from .models import ConcernReport, LineageEntry, MatchProposal, Registration
 
 
 TOKEN_RE = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
 
-# A candidate must be an adult to be registered. Mirrors MIN_CANDIDATE_AGE in
-# the frontend RegistrationFlow.tsx, which blocks the form before submission.
-MIN_CANDIDATE_AGE = 18
-
-
-def age_from_dob(dob: date) -> int:
-    """Whole years elapsed from `dob` to today."""
-    today = date.today()
-    return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+MIN_CANDIDATE_AGE = MIN_AGE
 
 
 class StatusCheckSerializer(serializers.Serializer):
@@ -47,6 +39,12 @@ class RegistrationCreateSerializer(serializers.ModelSerializer):
     """
     paternal_line = LineageEntrySerializer(many=True, required=False)
     maternal_line = LineageEntrySerializer(many=True, required=False)
+    preferred_age_min = serializers.IntegerField(
+        required=False, allow_null=True, min_value=MIN_AGE, max_value=2_147_483_647
+    )
+    preferred_age_max = serializers.IntegerField(
+        required=False, allow_null=True, min_value=MIN_AGE, max_value=2_147_483_647
+    )
 
     class Meta:
         model = Registration
@@ -65,8 +63,15 @@ class RegistrationCreateSerializer(serializers.ModelSerializer):
             "candidate_occupation",
             "candidate_current_city",
             "candidate_photo",
+            "candidate_caste",
+            "candidate_surname",
             "gotra",
             "mool_gram",
+            "same_caste_or_surname",
+            "preferred_age_min",
+            "preferred_age_max",
+            "preferred_location",
+            "preferred_education",
             "paternal_line",
             "maternal_line",
             "consent_choice",
@@ -85,13 +90,13 @@ class RegistrationCreateSerializer(serializers.ModelSerializer):
                 "Consent must be given in the candidate's own words."
             )
 
-        # A candidate must be an adult. Mirrors MIN_CANDIDATE_AGE in
-        # RegistrationFlow.tsx, which blocks the form before it gets here.
-        candidate_dob = data.get("candidate_dob")
-        if candidate_dob and age_from_dob(candidate_dob) < MIN_CANDIDATE_AGE:
-            raise serializers.ValidationError(
-                {"candidate_dob": f"The candidate must be at least {MIN_CANDIDATE_AGE} years old."}
-            )
+        age_errors = validate_age_values(
+            data.get("candidate_dob"),
+            data.get("preferred_age_min"),
+            data.get("preferred_age_max"),
+        )
+        if age_errors:
+            raise serializers.ValidationError(age_errors)
         return data
 
     def validate_candidate_photo(self, value):
@@ -191,6 +196,11 @@ class RegistrationStatusSerializer(serializers.ModelSerializer):
             "matches",
             "withdrawn",
             "withdrawn_at",
+            "same_caste_or_surname",
+            "preferred_age_min",
+            "preferred_age_max",
+            "preferred_location",
+            "preferred_education",
         ]
 
     def get_matches(self, obj):

@@ -11,9 +11,14 @@ import type {
   ShortlistEntry
 } from './types'
 import { hasReached } from './state'
+import { MIN_AGE } from './ageValidation'
 
 function nowIso(): string {
   return new Date().toISOString()
+}
+
+function normalizeIdentity(value: string | undefined): string {
+  return (value ?? '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase()
 }
 
 /**
@@ -38,7 +43,9 @@ export function runSapindaScreen(profile: Profile, all: Profile[]): SapindaResul
     if (!other.lineage) continue
 
     // Same gotra on the male line is prohibited outright.
-    if (own.gotra === other.lineage.gotra) {
+    const ownGotra = normalizeIdentity(own.gotra)
+    const otherGotra = normalizeIdentity(other.lineage.gotra)
+    if (ownGotra !== '' && ownGotra === otherGotra) {
       conflicts.push({
         withProfileId: other.id,
         relation: 'same gotra',
@@ -105,17 +112,46 @@ export function buildShortlist(profile: Profile, all: Profile[]): ShortlistEntry
   const out: ShortlistEntry[] = []
   const own = profile.candidate
 
+  // A shortlist is only valid after this profile itself passes screening.
+  if (!profile.sapinda || !profile.sapinda.passed) return out
+  if (own.age < MIN_AGE) return out
+  const ownGotra = normalizeIdentity(profile.lineage?.gotra)
+  if (!ownGotra) return out
+
   for (const other of all) {
     if (other.id === profile.id) continue
     if (other.candidate.gender === own.gender) continue
+    if (other.candidate.age < MIN_AGE) continue
+    const candidateGotra = normalizeIdentity(other.lineage?.gotra)
+    if (!candidateGotra || ownGotra === candidateGotra) continue
     // Only profiles that passed the sapinda screen are eligible.
     if (!other.sapinda || !other.sapinda.passed) continue
     if (!hasReached(other.stage, 'panji_verified')) continue
+
+    // Keep the standard exclusion local to shortlist generation as a second
+    // guard in case screening data is stale or was produced by an older client.
+    if (own.preferences.sameCasteOrSurname) {
+      const ownCaste = normalizeIdentity(own.caste)
+      const otherCaste = normalizeIdentity(other.candidate.caste)
+      const ownSurname = normalizeIdentity(own.surname)
+      const otherSurname = normalizeIdentity(other.candidate.surname)
+      // If both of the user's identity fields are missing, skip this optional
+      // filter rather than returning no shortlist at all.
+      if (ownCaste || ownSurname) {
+        const sameCaste = Boolean(ownCaste && otherCaste && ownCaste === otherCaste)
+        const sameSurname = Boolean(ownSurname && otherSurname && ownSurname === otherSurname)
+        if (!sameCaste && !sameSurname) continue
+      }
+    }
 
     const matchedOn: string[] = []
     let score = 0
 
     // Mutual age-window overlap.
+    if (
+      own.preferences.minAge < MIN_AGE || own.preferences.maxAge < MIN_AGE ||
+      other.candidate.preferences.minAge < MIN_AGE || other.candidate.preferences.maxAge < MIN_AGE
+    ) continue
     const ageLo = Math.max(own.preferences.minAge, other.candidate.preferences.minAge)
     const ageHi = Math.min(own.preferences.maxAge, other.candidate.preferences.maxAge)
     if (ageLo > ageHi) continue

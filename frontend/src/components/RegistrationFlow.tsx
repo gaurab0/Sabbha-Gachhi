@@ -1,6 +1,12 @@
 import React, { useRef, useState } from "react";
 import { ApiError } from "../api/client";
 import { submitRegistration, uploadCandidatePhoto } from "../api/registration";
+import {
+  latestAllowedDob,
+  MIN_AGE,
+  validateDateOfBirth,
+  validatePreferredAges,
+} from "../core/ageValidation";
 
 /**
  * RegistrationFlow
@@ -31,6 +37,8 @@ function buildRegistrationPayload(
     guardian_phone: guardian.phone,
     guardian_email: guardian.email,
     candidate_full_name: candidate.fullName,
+    candidate_caste: candidate.caste,
+    candidate_surname: candidate.surname,
     candidate_gender: candidate.gender,
     candidate_dob: candidate.dob,
     candidate_education: candidate.education,
@@ -41,6 +49,7 @@ function buildRegistrationPayload(
     preferred_age_max: preferences.ageMax ? Number(preferences.ageMax) : null,
     preferred_location: preferences.location,
     preferred_education: preferences.education,
+    same_caste_or_surname: preferences.sameCasteOrSurname,
     gotra: lineage.gotra,
     mool_gram: lineage.moolGram,
     paternal_line: lineage.paternal.map((e) => ({
@@ -110,11 +119,16 @@ interface CopyStrings {
     title: string;
     help: string;
     fullNameLabel: string;
+    casteLabel: string;
+    surnameLabel: string;
     registeringAsLabel: string;
     brideLabel: string;
     groomLabel: string;
     dobLabel: string;
     dobTooYoung: string;
+    dobRequired: string;
+    dobInvalid: string;
+    dobFuture: string;
     cityLabel: string;
     educationLabel: string;
     occupationLabel: string;
@@ -134,9 +148,14 @@ interface CopyStrings {
     help: string;
     ageMinLabel: string;
     ageMaxLabel: string;
+    preferredAgeBelowMinimum: string;
+    preferredAgeInvalid: string;
+    preferredAgeRange: string;
     locationLabel: string;
     educationLabel: string;
     optionalNote: string;
+    sameCasteLabel: string;
+    sameCasteHelp: string;
   };
   lineage: {
     kicker: string;
@@ -219,11 +238,16 @@ const COPY: Record<LanguageCode, CopyStrings> = {
       title: "Now, a little about them",
       help: "These details help the panjikar understand who they are looking for a match for.",
       fullNameLabel: "Full name",
+      casteLabel: "Caste / community",
+      surnameLabel: "Surname",
       registeringAsLabel: "They are registering as",
       brideLabel: "Bride",
       groomLabel: "Groom",
       dobLabel: "Date of birth",
-      dobTooYoung: "The candidate must be at least 18 years old.",
+      dobTooYoung: "You must be at least 18 years old to register.",
+      dobRequired: "Enter your date of birth.",
+      dobInvalid: "Enter a valid date of birth.",
+      dobFuture: "Date of birth cannot be in the future.",
       cityLabel: "Current city",
       educationLabel: "Education",
       occupationLabel: "Occupation",
@@ -245,9 +269,15 @@ const COPY: Record<LanguageCode, CopyStrings> = {
       help: "Everything here is optional and used only to help the panjikari process find a thoughtful match — it's never shown to anyone else.",
       ageMinLabel: "Preferred age — from",
       ageMaxLabel: "Preferred age — to",
+      preferredAgeBelowMinimum: "Preferred age must be 18 or above.",
+      preferredAgeInvalid: "Enter a valid whole-number age.",
+      preferredAgeRange: "Minimum age can't be greater than maximum age.",
       locationLabel: "Preferred location",
       educationLabel: "Preferred education level",
       optionalNote: "Leave anything blank if there's no strong preference.",
+      sameCasteLabel: "Match from same caste or surname",
+      sameCasteHelp:
+        "If selected, matches will only be proposed from people with the same caste or surname as you. Leave unchecked to see all matches. Gotra is always excluded either way.",
     },
     lineage: {
       kicker: "Lineage",
@@ -334,11 +364,16 @@ const COPY: Record<LanguageCode, CopyStrings> = {
       title: "अब, उनके बारे में थोड़ा बताएं",
       help: "ये विवरण पंजीकार को यह समझने में मदद करते हैं कि वे किसके लिए उपयुक्त जोड़ा खोज रहे हैं।",
       fullNameLabel: "पूरा नाम",
+      casteLabel: "जाति / समुदाय",
+      surnameLabel: "उपनाम",
       registeringAsLabel: "वे पंजीकरण करा रहे हैं",
       brideLabel: "वधू",
       groomLabel: "वर",
       dobLabel: "जन्म तिथि",
-      dobTooYoung: "उम्मीदवार की आयु कम से कम 18 वर्ष होनी चाहिए।",
+      dobTooYoung: "पंजीकरण के लिए आपकी आयु कम से कम 18 वर्ष होनी चाहिए।",
+      dobRequired: "अपनी जन्मतिथि दर्ज करें।",
+      dobInvalid: "सही जन्मतिथि दर्ज करें।",
+      dobFuture: "जन्मतिथि भविष्य की नहीं हो सकती।",
       cityLabel: "वर्तमान शहर",
       educationLabel: "शिक्षा",
       occupationLabel: "व्यवसाय",
@@ -359,9 +394,15 @@ const COPY: Record<LanguageCode, CopyStrings> = {
       help: "यहाँ सब कुछ वैकल्पिक है और केवल पंजीकार प्रक्रिया को उपयुक्त जोड़ा खोजने में मदद के लिए उपयोग किया जाता है — यह कभी किसी और को नहीं दिखाया जाता।",
       ageMinLabel: "पसंदीदा आयु — से",
       ageMaxLabel: "पसंदीदा आयु — तक",
+      preferredAgeBelowMinimum: "पसंदीदा आयु 18 या उससे अधिक होनी चाहिए।",
+      preferredAgeInvalid: "पूरी संख्या में सही आयु दर्ज करें।",
+      preferredAgeRange: "न्यूनतम आयु अधिकतम आयु से अधिक नहीं हो सकती।",
       locationLabel: "पसंदीदा स्थान",
       educationLabel: "पसंदीदा शिक्षा स्तर",
       optionalNote: "यदि कोई खास पसंद नहीं है तो खाली छोड़ दें।",
+      sameCasteLabel: "समान जाति या उपनाम से रिश्ता",
+      sameCasteHelp:
+        "यदि चुना गया है, तो केवल समान जाति या उपनाम वाले लोगों से रिश्ते प्रस्तावित होंगे। सभी रिश्ते गोत्र के आधार पर छाँटे जाते हैं।",
     },
     lineage: {
       kicker: "वंशावली",
@@ -448,11 +489,16 @@ const COPY: Record<LanguageCode, CopyStrings> = {
       title: "अखन, हुनका बारेमे किछु बताउ",
       help: "ई विवरण पंजीकारकेँ ई बुझबामे मदद करैत अछि जे ओ केकरा लेल उपयुक्त जोड़ा खोजि रहल छथि।",
       fullNameLabel: "पूरा नाम",
+      casteLabel: "जाति / समुदाय",
+      surnameLabel: "उपनाम",
       registeringAsLabel: "ओ पंजीकरण करा रहल छथि",
       brideLabel: "वधू",
       groomLabel: "वर",
       dobLabel: "जन्म तिथि",
-      dobTooYoung: "उम्मीदवारक आयु कम सँ कम 18 बर्ष होनि चाही।",
+      dobTooYoung: "पंजीकरण लेल अहाँक आयु कम सँ कम 18 वर्ष होयब आवश्यक अछि।",
+      dobRequired: "अपन जन्मतिथि दर्ज करू।",
+      dobInvalid: "सही जन्मतिथि दर्ज करू।",
+      dobFuture: "जन्मतिथि भविष्यक नहि भ' सकैत अछि।",
       cityLabel: "वर्तमान शहर",
       educationLabel: "शिक्षा",
       occupationLabel: "व्यवसाय",
@@ -473,9 +519,15 @@ const COPY: Record<LanguageCode, CopyStrings> = {
       help: "इहाँ सभटा वैकल्पिक अछि आ सिर्फ पंजीकार प्रक्रियाकेँ उपयुक्त जोड़ा खोजबामे मदद लेल उपयोग होइत अछि — ई कहियो केओ आर केँ नहि देखाओल जाइत अछि।",
       ageMinLabel: "पसंदीदा आयु — सँ",
       ageMaxLabel: "पसंदीदा आयु — धरि",
+      preferredAgeBelowMinimum: "पसंदीदा आयु 18 वा एकरसँ बेसी होयबाक चाही।",
+      preferredAgeInvalid: "पूरा संख्यामे सही आयु दर्ज करू।",
+      preferredAgeRange: "न्यूनतम आयु अधिकतम आयुसँ बेसी नहि भ' सकैत अछि।",
       locationLabel: "पसंदीदा स्थान",
       educationLabel: "पसंदीदा शिक्षा स्तर",
       optionalNote: "जँ कोनो खास पसंद नहि अछि त' खाली छोड़ू।",
+      sameCasteLabel: "समान जाति वा उपनामसँ रिश्ता",
+      sameCasteHelp:
+        "जँ चुनल जाइत अछि, तँ समान जाति वा उपनामवला लोकसँ रिश्ता प्रस्तावित होयत। सभ रिश्तामे गोत्र निष्कासित रहत।",
     },
     lineage: {
       kicker: "वंशावली",
@@ -546,6 +598,8 @@ interface CandidatePhoto {
 
 interface CandidateDetails {
   fullName: string;
+  caste: string;
+  surname: string;
   gender: Gender;
   dob: string;
   education: string;
@@ -561,6 +615,8 @@ interface PartnerPreferences {
   ageMax: string;
   location: string;
   education: string;
+  /** When true, require shared caste or surname in addition to gotra exclusion. */
+  sameCasteOrSurname: boolean;
 }
 
 type AncestorLabelKey =
@@ -632,35 +688,6 @@ const initialLineage: Lineage = {
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // 5MB
 const ACCEPTED_PHOTO_TYPES = ["image/jpeg", "image/png"];
 
-/**
- * A candidate must be at least this old to be registered. Enforced here so
- * the form never advances, and again in RegistrationCreateSerializer.validate
- * so the API can't be bypassed by posting directly.
- */
-const MIN_CANDIDATE_AGE = 18;
-
-/** Whole years elapsed from an ISO `YYYY-MM-DD` date of birth. */
-function ageFromDob(dob: string): number | null {
-  if (!dob) return null;
-  const birth = new Date(`${dob}T00:00:00`);
-  if (Number.isNaN(birth.getTime())) return null;
-  const today = new Date();
-  let age = today.getFullYear() - birth.getFullYear();
-  const hadBirthday =
-    today.getMonth() > birth.getMonth() ||
-    (today.getMonth() === birth.getMonth() && today.getDate() >= birth.getDate());
-  if (!hadBirthday) age -= 1;
-  return age;
-}
-
-/** Latest date a candidate may be born on and still be MIN_CANDIDATE_AGE or older. */
-function latestAllowedDob(): string {
-  const cutoff = new Date();
-  cutoff.setFullYear(cutoff.getFullYear() - MIN_CANDIDATE_AGE);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${cutoff.getFullYear()}-${pad(cutoff.getMonth() + 1)}-${pad(cutoff.getDate())}`;
-}
-
 function getAncestorLabel(t: CopyStrings, entry: LineageEntry): string {
   switch (entry.labelKey) {
     case "father":
@@ -694,6 +721,7 @@ export default function RegistrationFlow(): React.ReactElement {
   const [language, setLanguage] = useState<LanguageCode>("en");
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [registrationId, setRegistrationId] = useState<string | null>(null);
+  const [forceAgeValidation, setForceAgeValidation] = useState(false);
 
   const [guardian, setGuardian] = useState<GuardianDetails>({
     name: "",
@@ -706,6 +734,8 @@ export default function RegistrationFlow(): React.ReactElement {
 
   const [candidate, setCandidate] = useState<CandidateDetails>({
     fullName: "",
+    caste: "",
+    surname: "",
     gender: "",
     dob: "",
     education: "",
@@ -719,6 +749,7 @@ export default function RegistrationFlow(): React.ReactElement {
     ageMax: "",
     location: "",
     education: "",
+    sameCasteOrSurname: false,
   });
 
   const [lineage, setLineage] = useState<Lineage>(initialLineage);
@@ -767,6 +798,18 @@ export default function RegistrationFlow(): React.ReactElement {
     consent.choice === "agree" && consent.ownWords.trim().length > 0;
 
   const handleFinalSubmit = async () => {
+    if (validateDateOfBirth(candidate.dob)) {
+      setForceAgeValidation(true);
+      setStepIndex(STEP_ORDER.indexOf("candidate"));
+      return;
+    }
+    const preferenceErrors = validatePreferredAges(preferences.ageMin, preferences.ageMax);
+    if (preferenceErrors.min || preferenceErrors.max || preferenceErrors.range) {
+      setForceAgeValidation(true);
+      setStepIndex(STEP_ORDER.indexOf("preferences"));
+      return;
+    }
+    setForceAgeValidation(false);
     setSubmitting(true);
     try {
       // Upload first (if any) so the registration POST can carry the URL. The
@@ -814,11 +857,11 @@ export default function RegistrationFlow(): React.ReactElement {
         )}
 
         {step === "candidate" && (
-          <CandidateStep data={candidate} setData={setCandidate} t={t} onNext={goNext} onBack={goBack} />
+          <CandidateStep data={candidate} setData={setCandidate} t={t} showAgeError={forceAgeValidation} onNext={goNext} onBack={goBack} />
         )}
 
         {step === "preferences" && (
-          <PreferencesStep data={preferences} setData={setPreferences} t={t} onNext={goNext} onBack={goBack} />
+          <PreferencesStep data={preferences} setData={setPreferences} t={t} showAgeError={forceAgeValidation} onNext={goNext} onBack={goBack} />
         )}
 
         {step === "lineage" && (
@@ -978,19 +1021,30 @@ interface CandidateStepProps {
   data: CandidateDetails;
   setData: (data: CandidateDetails) => void;
   t: CopyStrings;
+  showAgeError: boolean;
   onNext: () => void;
   onBack: () => void;
 }
 
-function CandidateStep({ data, setData, t, onNext, onBack }: CandidateStepProps) {
+function CandidateStep({ data, setData, t, showAgeError, onNext, onBack }: CandidateStepProps) {
+  const [dobTouched, setDobTouched] = useState(false);
   const set =
     (k: keyof CandidateDetails) =>
     (e: React.ChangeEvent<HTMLInputElement>) =>
       setData({ ...data, [k]: e.target.value });
 
-  const age = ageFromDob(data.dob);
-  const tooYoung = data.dob !== "" && age !== null && age < MIN_CANDIDATE_AGE;
-  const valid = Boolean(data.fullName.trim() && data.gender && data.dob) && !tooYoung;
+  const dobError = validateDateOfBirth(data.dob);
+  const valid = Boolean(data.fullName.trim() && data.gender) && dobError === null;
+  const showDobError = showAgeError || dobTouched || Boolean(data.dob);
+  const dobErrorMessage = dobError === "required"
+    ? t.candidate.dobRequired
+    : dobError === "invalid"
+      ? t.candidate.dobInvalid
+      : dobError === "future"
+        ? t.candidate.dobFuture
+        : dobError === "underage"
+          ? t.candidate.dobTooYoung
+          : "";
 
   const genderLabel = (g: Gender): string =>
     g === "Bride" ? t.candidate.brideLabel : g === "Groom" ? t.candidate.groomLabel : "";
@@ -1004,6 +1058,16 @@ function CandidateStep({ data, setData, t, onNext, onBack }: CandidateStepProps)
       <div className="field">
         <label className="label">{t.candidate.fullNameLabel}</label>
         <input className="input" value={data.fullName} onChange={set("fullName")} />
+      </div>
+
+      <div className="field">
+        <label className="label">{t.candidate.casteLabel}</label>
+        <input className="input" value={data.caste} onChange={set("caste")} />
+      </div>
+
+      <div className="field">
+        <label className="label">{t.candidate.surnameLabel}</label>
+        <input className="input" value={data.surname} onChange={set("surname")} />
       </div>
 
       <div className="field">
@@ -1031,12 +1095,13 @@ function CandidateStep({ data, setData, t, onNext, onBack }: CandidateStepProps)
             max={latestAllowedDob()}
             value={data.dob}
             onChange={set("dob")}
-            aria-invalid={tooYoung}
-            aria-describedby={tooYoung ? "dob-age-error" : undefined}
+            onBlur={() => setDobTouched(true)}
+            aria-invalid={showDobError && Boolean(dobError)}
+            aria-describedby={showDobError && dobError ? "dob-age-error" : undefined}
           />
-          {tooYoung && (
+          {showDobError && dobError && (
             <p id="dob-age-error" className="field-hint text-primary">
-              {t.candidate.dobTooYoung}
+              {dobErrorMessage}
             </p>
           )}
         </div>
@@ -1065,7 +1130,18 @@ function CandidateStep({ data, setData, t, onNext, onBack }: CandidateStepProps)
 
       <div className="flex justify-between items-center border-t border-border pt-6 mt-2">
         <button type="button" className="btn-outline" onClick={onBack}>{t.common.back}</button>
-        <button type="button" className="btn-primary" disabled={!valid} onClick={onNext}>
+        <button
+          type="button"
+          className="btn-primary"
+          disabled={!valid}
+          onClick={() => {
+            if (validateDateOfBirth(data.dob)) {
+              setDobTouched(true);
+              return;
+            }
+            onNext();
+          }}
+        >
           {t.common.continue}
         </button>
       </div>
@@ -1077,15 +1153,29 @@ interface PreferencesStepProps {
   data: PartnerPreferences;
   setData: (data: PartnerPreferences) => void;
   t: CopyStrings;
+  showAgeError: boolean;
   onNext: () => void;
   onBack: () => void;
 }
 
-function PreferencesStep({ data, setData, t, onNext, onBack }: PreferencesStepProps) {
+function PreferencesStep({ data, setData, t, showAgeError, onNext, onBack }: PreferencesStepProps) {
   const set =
     (k: keyof PartnerPreferences) =>
     (e: React.ChangeEvent<HTMLInputElement>) =>
       setData({ ...data, [k]: e.target.value });
+  const ageErrors = validatePreferredAges(data.ageMin, data.ageMax);
+  const ageErrorMessage = (error: "invalid" | "below-minimum" | undefined) =>
+    error === "invalid"
+      ? t.preferences.preferredAgeInvalid
+      : error === "below-minimum"
+        ? t.preferences.preferredAgeBelowMinimum
+        : "";
+  const hasAgeErrors = Boolean(ageErrors.min || ageErrors.max || ageErrors.range);
+  const goNextIfValid = () => {
+    const checked = validatePreferredAges(data.ageMin, data.ageMax);
+    if (checked.min || checked.max || checked.range) return;
+    onNext();
+  };
 
   return (
     <section>
@@ -1096,14 +1186,47 @@ function PreferencesStep({ data, setData, t, onNext, onBack }: PreferencesStepPr
 
       <div className="mh-field-row">
         <div className="mh-field">
-          <label>{t.preferences.ageMinLabel}</label>
-          <input type="number" value={data.ageMin} onChange={set("ageMin")} min={18} />
+          <label htmlFor="preferredAgeMin">{t.preferences.ageMinLabel}</label>
+          <input
+            id="preferredAgeMin"
+            type="number"
+            value={data.ageMin}
+            onChange={set("ageMin")}
+            onBlur={() => validatePreferredAges(data.ageMin, data.ageMax)}
+            min={MIN_AGE}
+            step={1}
+            aria-invalid={Boolean(ageErrors.min || ageErrors.range)}
+            aria-describedby={ageErrors.min || ageErrors.range ? "preferredAgeMinError" : undefined}
+          />
+          {(ageErrors.min || ageErrors.range) && (
+            <p id="preferredAgeMinError" className="field-hint text-primary">
+              {ageErrorMessage(ageErrors.min) || t.preferences.preferredAgeRange}
+            </p>
+          )}
         </div>
         <div className="mh-field">
-          <label>{t.preferences.ageMaxLabel}</label>
-          <input type="number" value={data.ageMax} onChange={set("ageMax")} min={18} />
+          <label htmlFor="preferredAgeMax">{t.preferences.ageMaxLabel}</label>
+          <input
+            id="preferredAgeMax"
+            type="number"
+            value={data.ageMax}
+            onChange={set("ageMax")}
+            onBlur={() => validatePreferredAges(data.ageMin, data.ageMax)}
+            min={MIN_AGE}
+            step={1}
+            aria-invalid={Boolean(ageErrors.max)}
+            aria-describedby={ageErrors.max ? "preferredAgeMaxError" : undefined}
+          />
+          {ageErrors.max && (
+            <p id="preferredAgeMaxError" className="field-hint text-primary">
+              {ageErrorMessage(ageErrors.max)}
+            </p>
+          )}
         </div>
       </div>
+      {ageErrors.range && (showAgeError || (data.ageMin.trim() !== "" && data.ageMax.trim() !== "")) && (
+        <p className="field-hint text-primary">{t.preferences.preferredAgeRange}</p>
+      )}
 
       <div className="mh-field">
         <label>{t.preferences.locationLabel}</label>
@@ -1117,9 +1240,32 @@ function PreferencesStep({ data, setData, t, onNext, onBack }: PreferencesStepPr
 
       <p className="mh-help mh-help-muted">{t.preferences.optionalNote}</p>
 
+      <div className="mh-field" style={{ marginTop: "20px" }}>
+        <label style={{ display: "flex", alignItems: "flex-start", gap: "10px", cursor: "pointer", opacity: 1 }}>
+          <input
+            type="checkbox"
+            checked={data.sameCasteOrSurname}
+            onChange={(e) => setData({ ...data, sameCasteOrSurname: e.target.checked })}
+            style={{ marginTop: "3px", flexShrink: 0, accentColor: "var(--sindoor)", width: "16px", height: "16px" }}
+          />
+          <span>
+            <span style={{ display: "block", fontWeight: 600 }}>{t.preferences.sameCasteLabel}</span>
+            <span style={{ display: "block", fontSize: "13px", opacity: 0.65, marginTop: "4px" }}>
+              {t.preferences.sameCasteHelp}
+            </span>
+          </span>
+        </label>
+      </div>
+
       <div className="mh-actions">
         <button className="mh-btn mh-btn-ghost" onClick={onBack}>{t.common.back}</button>
-        <button className="mh-btn mh-btn-primary" onClick={onNext}>{t.common.continue}</button>
+        <button
+          className="mh-btn mh-btn-primary"
+          disabled={hasAgeErrors}
+          onClick={goNextIfValid}
+        >
+          {t.common.continue}
+        </button>
       </div>
     </section>
   );

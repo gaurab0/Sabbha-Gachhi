@@ -19,6 +19,7 @@ Duplicate pairs (A,B) and (B,A) are prevented by unique DB constraints and pre-c
 from dataclasses import dataclass
 from datetime import date
 from itertools import islice
+import unicodedata
 
 from django.conf import settings
 from django.core.exceptions import FieldDoesNotExist, ImproperlyConfigured
@@ -27,6 +28,7 @@ from django.utils import timezone
 
 from .models import Match, MatchAttemptLog, MatchProposal, Registration
 from .sapinda import SAPINDA_RULES_VERSION
+from .age_validation import MIN_AGE, age_from_dob
 
 
 PATERNAL_GENERATIONS = 3
@@ -57,6 +59,8 @@ REASON_ALREADY_MATCHED = "ALREADY_MATCHED_WITH_PROPOSAL"
 REASON_DECLINED_PAIR = "DECLINED_PAIR"
 REASON_CAP_REACHED = "CAP_REACHED"
 REASON_PROPOSAL_HEALED = "PROPOSAL_HEALED"
+REASON_CASTE_SURNAME_MISMATCH = "CASTE_SURNAME_MISMATCH"
+REASON_GOTRA_MISSING = "GOTRA_MISSING"
 
 # Configurable match cap per registration (None = unlimited)
 MAX_MATCHES_PER_REGISTRATION = getattr(settings, "MAX_MATCHES_PER_REGISTRATION", None)
@@ -72,8 +76,8 @@ MAX_INCOMING_PROPOSALS_PER_REGISTRATION = getattr(
 # --------------------------------------------------------------------------
 
 def _clean(value) -> str:
-    """Trim and collapse inner whitespace: '  Ban   Gaun ' -> 'Ban Gaun'."""
-    return " ".join(str(value or "").split())
+    """Normalize Unicode, trim, and collapse whitespace for comparisons."""
+    return " ".join(unicodedata.normalize("NFKC", str(value or "")).split())
 
 
 def _lineage_names(entries, limit: int) -> frozenset[str]:
@@ -97,6 +101,10 @@ class _Profile:
 
     gotra: str
     gotra_key: str
+    caste: str
+    caste_key: str
+    surname: str
+    surname_key: str
     moolgram: str
     moolgram_key: str
     moolgram_missing: bool
@@ -108,11 +116,17 @@ class _Profile:
 
 def _build_profile(reg: Registration) -> _Profile:
     gotra = _clean(reg.gotra)
+    caste = _clean(getattr(reg, "candidate_caste", ""))
+    surname = _clean(getattr(reg, "candidate_surname", ""))
     moolgram_raw = _clean(getattr(reg, MOOLGRAM_FIELD, ""))
     moolgram_missing = not moolgram_raw
     return _Profile(
         gotra=gotra,
         gotra_key=gotra.casefold(),
+        caste=caste,
+        caste_key=caste.casefold(),
+        surname=surname,
+        surname_key=surname.casefold(),
         moolgram=moolgram_raw,
         moolgram_key=moolgram_raw.casefold(),
         moolgram_missing=moolgram_missing,
@@ -139,10 +153,30 @@ def _check_moolgram_field() -> None:
 # --------------------------------------------------------------------------
 
 def _gotra_reason(me: _Profile, other: _Profile) -> tuple[str, str] | None:
-    """Returns (reason_code, reason_detail) or None if passes."""
+    """Always reject a known same-gotra pair, independent of preferences."""
+    if not me.gotra_key or not other.gotra_key:
+        return (REASON_GOTRA_MISSING, "gotra is missing on one or both profiles")
     if me.gotra_key and me.gotra_key == other.gotra_key:
         return (REASON_SAME_GOTRA, f"same gotra: {other.gotra}")
     return None
+
+
+def _caste_surname_reason(me: _Profile, other: _Profile, enabled: bool) -> tuple[str, str] | None:
+    """Apply the optional shared-caste-or-surname filter when usable values exist."""
+    if not enabled:
+        return None
+    same_caste = bool(me.caste_key and other.caste_key and me.caste_key == other.caste_key)
+    same_surname = bool(me.surname_key and other.surname_key and me.surname_key == other.surname_key)
+    # Missing values on either side simply make that comparison unavailable. If
+    # neither of the user's fields exists, avoid silently eliminating all matches.
+    if not me.caste_key and not me.surname_key:
+        return None
+    if same_caste or same_surname:
+        return None
+    return (
+        REASON_CASTE_SURNAME_MISMATCH,
+        "candidate shares neither available caste nor surname",
+    )
 
 
 def _moolgram_reason(me: _Profile, other: _Profile) -> tuple[str, str] | None:
@@ -177,6 +211,10 @@ def _age_reason(me: _Profile, other: _Profile) -> tuple[str, str] | None:
     if me.dob is None or other.dob is None:
         return (REASON_AGE, "date of birth missing")
 
+    today = timezone.localdate()
+    if age_from_dob(me.dob, today) < MIN_AGE or age_from_dob(other.dob, today) < MIN_AGE:
+        return (REASON_AGE, f"both profiles must be at least {MIN_AGE} years old")
+
     if me.gender == Registration.Gender.BRIDE:
         groom_dob, bride_dob = other.dob, me.dob
     else:
@@ -198,10 +236,18 @@ def _opposite_gender(gender: str) -> str:
 
 
 def _candidate_pool(registration: Registration):
+    if (
+        registration.withdrawn
+        or registration.verification_status != Registration.VerificationStatus.VERIFIED
+        or not registration.owner.is_active
+        or registration.candidate_gender not in Registration.Gender.values
+    ):
+        return Registration.objects.none()
     return (
         Registration.objects.filter(
             withdrawn=False,
             verification_status=Registration.VerificationStatus.VERIFIED,
+            owner__is_active=True,
             candidate_gender=_opposite_gender(registration.candidate_gender),
         )
         .exclude(pk=registration.pk)
@@ -351,6 +397,9 @@ def run_matching_engine(registration: Registration) -> dict:
         other = _build_profile(candidate)
 
         gotra_reason = _gotra_reason(me, other)
+        caste_surname_reason = _caste_surname_reason(
+            me, other, getattr(registration, "same_caste_or_surname", False)
+        )
         if gotra_reason is None:
             post_gotra_size += 1
 
@@ -361,6 +410,7 @@ def run_matching_engine(registration: Registration) -> dict:
             reason
             for reason in (
                 gotra_reason,
+                caste_surname_reason,
                 moolgram_reason,
                 *_ancestor_reasons(me, other),
                 _age_reason(me, other),

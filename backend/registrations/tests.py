@@ -180,48 +180,6 @@ def _make_registration(**kwargs):
 
 
 # ---------------------------------------------------------------------------
-# Test: gotra hard-exclusion is never bypassed
-# ---------------------------------------------------------------------------
-
-@skip("Pre-existing: _exclude_same_gotra was never implemented in any matching module.")
-class TestGotraExclusion(TestCase):
-    """Same-gotra profiles must never surface as matches regardless of score."""
-
-    def test_same_gotra_excluded_at_query_level(self):
-        """Candidates sharing the same gotra are excluded before scoring."""
-        user = _make_registration(reference="SG-000001", gotra="sharma", candidate_gender=Registration.Gender.BRIDE)
-        candidate = _make_registration(reference="SG-000002", gotra="sharma", candidate_gender=Registration.Gender.GROOM)
-
-        mock_queryset = MagicMock()
-        mock_queryset.exclude.return_value = MagicMock()
-
-        filtered, gotra = _exclude_same_gotra(mock_queryset, user)
-        self.assertEqual(gotra, "sharma")
-        mock_queryset.exclude.assert_called_once()
-
-    def test_empty_gotra_does_not_exclude(self):
-        """A profile with empty gotra does not exclude anyone - flagged for review."""
-        user = _make_registration(gotra="")
-        mock_queryset = MagicMock()
-        mock_queryset.count.return_value = 5
-
-        filtered, gotra = _exclude_same_gotra(mock_queryset, user)
-        self.assertIsNone(gotra)
-        self.assertEqual(filtered, mock_queryset)
-
-    def test_different_gotra_not_excluded(self):
-        """Candidates with different gotra are NOT excluded."""
-        user = _make_registration(gotra="sharma", candidate_gender=Registration.Gender.BRIDE)
-        candidate = _make_registration(gotra="gupta", candidate_gender=Registration.Gender.GROOM)
-
-        mock_queryset = MagicMock()
-        mock_queryset.exclude.return_value = MagicMock()
-
-        filtered, gotra = _exclude_same_gotra(mock_queryset, user)
-        self.assertEqual(gotra, "sharma")
-
-
-# ---------------------------------------------------------------------------
 # Test: secondary-filter scoring correctness
 # ---------------------------------------------------------------------------
 
@@ -454,7 +412,7 @@ def _unique(prefix):
 def _make_verified_user(email):
     User = get_user_model()
     return User.objects.create_user(
-        email=email, password='testpass', email_verified=True,
+        email=email, password='testpass', email_verified=True, phone_verified=True,
     )
 
 
@@ -528,6 +486,10 @@ class TestMatchProposalContact(TestCase):
 
     def test_returns_minimal_shape_without_contact_before_accept(self):
         owner, proposal, _ = _make_proposal_pair()
+        # A stale or manually populated cache must not bypass mutual consent.
+        proposal.contact_email = 'private@example.com'
+        proposal.contact_phone = '+91-9999999999'
+        proposal.save(update_fields=['contact_email', 'contact_phone'])
         client = APIClient()
         client.force_authenticate(user=owner)
         response = client.get(f'/api/match-proposals/{proposal.pk}/contact/')
@@ -544,8 +506,11 @@ class TestMatchProposalContact(TestCase):
         proposal.contact_guardian_name = 'Other Guardian'
         proposal.contact_phone = '+91-9000000001'
         proposal.contact_email = 'other-family@example.com'
+        proposal.your_response = MatchProposal.PartyResponse.ACCEPTED
+        proposal.other_response = MatchProposal.PartyResponse.ACCEPTED
         proposal.save(update_fields=[
             'contact_guardian_name', 'contact_phone', 'contact_email',
+            'your_response', 'other_response',
         ])
         client = APIClient()
         client.force_authenticate(user=owner)
@@ -553,6 +518,25 @@ class TestMatchProposalContact(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data['email'], 'other-family@example.com')
         self.assertEqual(response.data['phone'], '+91-9000000001')
+
+    def test_uploaded_photo_uses_authenticated_private_route(self):
+        owner, proposal, candidate = _make_proposal_pair()
+        candidate.candidate_photo = '/media/private/photo.png'
+        candidate.save(update_fields=['candidate_photo'])
+        client = APIClient()
+        client.force_authenticate(user=owner)
+        contact = client.get(f'/api/match-proposals/{proposal.pk}/contact/')
+        self.assertEqual(
+            contact.data['photo_url'],
+            f'/api/match-proposals/{proposal.pk}/photo/',
+        )
+
+        with patch('registrations.views.default_storage.open', return_value=io.BytesIO(b'png')) as open_file:
+            photo = client.get(contact.data['photo_url'])
+        self.assertEqual(photo.status_code, 200)
+        self.assertEqual(b''.join(photo.streaming_content), b'png')
+        self.assertEqual(photo['Cache-Control'], 'private, no-store')
+        open_file.assert_called_once_with('private/photo.png', 'rb')
 
 
 class TestWithdrawUpgrade(TestCase):
@@ -818,6 +802,127 @@ class TestMoolgramAndMultipleMatches(TestCase):
         self.assertTrue(any(r['code'] == 'NEEDS_REVIEW' for r in reasons))
         # Should NOT have SAME_MOOLGRAM (check was skipped)
         self.assertFalse(any(r['code'] == 'SAME_MOOLGRAM' for r in reasons))
+
+
+class TestCasteSurnamePreference(TestCase):
+    """The optional identity filter never changes mandatory gotra exclusion."""
+
+    def _make_reg(self, email, gender, *, gotra, name, caste="", enabled=False):
+        User = get_user_model()
+        user = User.objects.create_user(email=email, password="testpass", email_verified=True)
+        return Registration.objects.create(
+            owner=user,
+            candidate_full_name=name,
+            candidate_gender=gender,
+            verification_status=Registration.VerificationStatus.VERIFIED,
+            candidate_dob=date(1995, 6, 15),
+            gotra=gotra,
+            mool_gram=f"Village-{email}",
+            candidate_caste=caste,
+            candidate_surname=name.split()[-1] if name.strip() else "",
+            same_caste_or_surname=enabled,
+        )
+
+    def _matched_names(self, bride):
+        result = run_matching_engine(bride)
+        return {
+            candidate.candidate_full_name
+            for candidate, _ in result["final_matches"]
+        }
+
+    def test_unchecked_excludes_same_gotra_and_ignores_caste_and_surname(self):
+        bride = self._make_reg(
+            "filter-off-bride@test.com", Registration.Gender.BRIDE,
+            gotra="Kashyapa", name="Asha Devi", caste="Community A",
+        )
+        same_gotra = self._make_reg(
+            "filter-off-same@test.com", Registration.Gender.GROOM,
+            gotra=" kashyapa ", name="Other Name", caste="Community A",
+        )
+        unrelated = self._make_reg(
+            "filter-off-other@test.com", Registration.Gender.GROOM,
+            gotra="Atri", name="Rohan Kumar", caste="Community B",
+        )
+
+        self.assertEqual(self._matched_names(bride), {unrelated.candidate_full_name})
+
+    def test_checked_keeps_shared_caste_or_surname_and_excludes_same_gotra(self):
+        bride = self._make_reg(
+            "filter-on-bride@test.com", Registration.Gender.BRIDE,
+            gotra="Kashyapa", name="Asha Sharma", caste=" Community A ", enabled=True,
+        )
+        same_caste = self._make_reg(
+            "filter-on-caste@test.com", Registration.Gender.GROOM,
+            gotra="Atri", name="Rohan Kumar", caste="community a",
+        )
+        same_surname = self._make_reg(
+            "filter-on-surname@test.com", Registration.Gender.GROOM,
+            gotra="Gautama", name="Mohan  sharma  ", caste="Community B",
+        )
+        unrelated = self._make_reg(
+            "filter-on-other@test.com", Registration.Gender.GROOM,
+            gotra="Vatsa", name="Other Name", caste="Community B",
+        )
+        same_gotra_surname = self._make_reg(
+            "filter-on-same-gotra@test.com", Registration.Gender.GROOM,
+            gotra=" kashyapa ", name="Someone Sharma", caste="Community A",
+        )
+
+        self.assertEqual(
+            self._matched_names(bride),
+            {same_caste.candidate_full_name, same_surname.candidate_full_name},
+        )
+        log = MatchAttemptLog.objects.get(registration=bride)
+        rejected = next(
+            item for item in log.candidates_considered
+            if item["candidate_reference"] == same_gotra_surname.reference
+        )
+        self.assertIn("SAME_GOTRA", {reason["code"] for reason in rejected["reasons"]})
+
+    def test_missing_identity_fields_are_handled_gracefully(self):
+        from registrations.matching_engine import _build_profile, _caste_surname_reason
+
+        no_identity = self._make_reg(
+            "filter-missing-user@test.com", Registration.Gender.BRIDE,
+            gotra="Kashyapa", name="", enabled=True,
+        )
+        other = self._make_reg(
+            "filter-missing-candidate@test.com", Registration.Gender.GROOM,
+            gotra="Atri", name="", caste="",
+        )
+        self.assertIsNone(
+            _caste_surname_reason(_build_profile(no_identity), _build_profile(other), True)
+        )
+
+        user_with_surname = self._make_reg(
+            "filter-missing-caste-user@test.com", Registration.Gender.BRIDE,
+            gotra="Vatsa", name="Asha Sharma", caste="", enabled=True,
+        )
+        candidate_missing_caste = self._make_reg(
+            "filter-missing-caste-candidate@test.com", Registration.Gender.GROOM,
+            gotra="Gautama", name="Rohan Sharma", caste="",
+        )
+        candidate_missing_both = self._make_reg(
+            "filter-missing-both-candidate@test.com", Registration.Gender.GROOM,
+            gotra="Bharadwaja", name="", caste="",
+        )
+        self.assertIsNone(
+            _caste_surname_reason(
+                _build_profile(user_with_surname), _build_profile(candidate_missing_caste), True
+            )
+        )
+        self.assertIsNotNone(
+            _caste_surname_reason(
+                _build_profile(user_with_surname), _build_profile(candidate_missing_both), True
+            )
+        )
+
+    def test_saved_preference_is_included_in_status_response(self):
+        registration = self._make_reg(
+            "filter-status@test.com", Registration.Gender.BRIDE,
+            gotra="Kashyapa", name="Asha Sharma", caste="Community A", enabled=True,
+        )
+        self.assertTrue(RegistrationStatusSerializer(registration).data["same_caste_or_surname"])
 
 
 # ---------------------------------------------------------------------------

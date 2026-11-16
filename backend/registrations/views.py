@@ -1,9 +1,14 @@
 import logging
+import mimetypes
 import uuid
+from pathlib import PurePosixPath
 
 from django.conf import settings
 from django.core.files.storage import default_storage
+from django.core.exceptions import SuspiciousFileOperation
+from django.http import FileResponse
 from django.shortcuts import render
+from django.urls import reverse
 from PIL import Image, UnidentifiedImageError
 from rest_framework import status
 from rest_framework.generics import get_object_or_404
@@ -220,7 +225,7 @@ class MatchProposalContactView(APIView):
     both families have accepted — the view never invents them.
     """
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [RequireFullyVerified]
 
     def get(self, request, pk):
         proposal = get_object_or_404(MatchProposal, pk=pk)
@@ -234,13 +239,53 @@ class MatchProposalContactView(APIView):
         candidate = None
         if proposal.paired_proposal_id:
             candidate = proposal.paired_proposal.registration
+        photo_url = (candidate.candidate_photo if candidate else "") or ""
+        if photo_url.startswith(settings.MEDIA_URL):
+            photo_url = reverse("match-proposal-photo", kwargs={"pk": proposal.pk})
+        contacts_released = proposal.state == "both_accepted"
         return Response(
             {
-                "photo_url": (candidate.candidate_photo if candidate else "") or "",
-                "email": proposal.contact_email or "",
-                "phone": proposal.contact_phone or "",
+                "photo_url": photo_url,
+                "email": (proposal.contact_email or "") if contacts_released else "",
+                "phone": (proposal.contact_phone or "") if contacts_released else "",
             }
         )
+
+
+class MatchProposalPhotoView(APIView):
+    """Serve uploaded match photos only to the verified owner of a proposal."""
+
+    permission_classes = [RequireFullyVerified]
+
+    def get(self, request, pk):
+        proposal = get_object_or_404(MatchProposal, pk=pk)
+        if proposal.registration.owner_id != request.user.id:
+            return Response(status=status.HTTP_403_FORBIDDEN)
+        if proposal.registration.verification_status != Registration.VerificationStatus.VERIFIED:
+            return Response(status=status.HTTP_403_FORBIDDEN)
+        if not proposal.paired_proposal_id:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+
+        stored_photo = proposal.paired_proposal.registration.candidate_photo or ""
+        if not stored_photo.startswith(settings.MEDIA_URL):
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        storage_name = stored_photo[len(settings.MEDIA_URL):].lstrip("/")
+        if (
+            not storage_name
+            or "\\" in storage_name
+            or ".." in PurePosixPath(storage_name).parts
+        ):
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        try:
+            photo = default_storage.open(storage_name, "rb")
+        except (FileNotFoundError, OSError, ValueError, SuspiciousFileOperation):
+            return Response(status=status.HTTP_404_NOT_FOUND)
+
+        content_type = mimetypes.guess_type(storage_name)[0] or "application/octet-stream"
+        response = FileResponse(photo, content_type=content_type)
+        response["Cache-Control"] = "private, no-store"
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
 
 
 class MatchProposalRespondView(APIView):

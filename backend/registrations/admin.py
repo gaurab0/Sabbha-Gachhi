@@ -37,7 +37,7 @@ class RegistrationAdmin(admin.ModelAdmin):
         ("Candidate", {
             "fields": (
                 "candidate_full_name", "candidate_gender", "candidate_dob",
-                "candidate_education", "candidate_occupation", "candidate_current_city",
+                "candidate_caste", "candidate_surname", "candidate_education", "candidate_occupation", "candidate_current_city",
                 "candidate_photo",
             )
         }),
@@ -45,6 +45,7 @@ class RegistrationAdmin(admin.ModelAdmin):
             "fields": (
                 "preferred_age_min", "preferred_age_max",
                 "preferred_location", "preferred_education",
+                "same_caste_or_surname",
             )
         }),
         ("Lineage", {

@@ -9,6 +9,8 @@ from django.db import models
 from django_mongodb_backend.fields import ArrayField, EmbeddedModelArrayField
 from django_mongodb_backend.models import EmbeddedModel
 
+from .age_validation import validate_registration_ages
+
 
 # ---------------------------------------------------------------------------
 # Embedded documents (live inside a Registration document, not their own
@@ -91,6 +93,12 @@ class Registration(models.Model):
     candidate_education = models.CharField(max_length=200, blank=True)
     candidate_occupation = models.CharField(max_length=200, blank=True)
     candidate_current_city = models.CharField(max_length=150, blank=True)
+    candidate_caste = models.CharField(
+        max_length=150,
+        blank=True,
+        help_text="Community / jati (e.g. 'Maithil Brahmin'). Used for same-caste-or-surname preference matching.",
+    )
+    candidate_surname = models.CharField(max_length=100, blank=True)
     # Optional photo URL for the candidate, set via admin. There is no file
     # upload/storage in this project, so this holds an external URL (or a
     # signed URL issued elsewhere). Blank means "no photo": the frontend
@@ -109,11 +117,32 @@ class Registration(models.Model):
     )
     consent_own_words = models.TextField(blank=True)
 
+    # ---- Matching preferences ------------------------------------------------
+    same_caste_or_surname = models.BooleanField(
+        default=False,
+        help_text=(
+            "When True the matching engine will additionally require candidates to share "
+            "the user's caste OR surname. Gotra exclusion is always enforced regardless."
+        ),
+    )
+    preferred_age_min = models.IntegerField(null=True, blank=True)
+    preferred_age_max = models.IntegerField(null=True, blank=True)
+    preferred_location = models.CharField(max_length=150, blank=True)
+    preferred_education = models.CharField(max_length=200, blank=True)
+
     class Meta:
         ordering = ["-created_at"]
 
     def __str__(self):
         return f"{self.reference} — {self.candidate_full_name}"
+
+    def clean(self):
+        super().clean()
+        validate_registration_ages(
+            self.candidate_dob,
+            self.preferred_age_min,
+            self.preferred_age_max,
+        )
 
     def save(self, *args, **kwargs):
         # MOCK-style reference generation, matching the frontend's

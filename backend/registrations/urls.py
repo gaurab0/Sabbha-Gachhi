@@ -12,6 +12,7 @@ urlpatterns = [
     # backend, so an int converter 404s before the view ever runs.
     path("match-proposals/<str:pk>/", views.MatchProposalDetailView.as_view()),
     path("match-proposals/<str:pk>/contact/", views.MatchProposalContactView.as_view()),
+    path("match-proposals/<str:pk>/photo/", views.MatchProposalPhotoView.as_view(), name="match-proposal-photo"),
     path("match-proposals/<str:pk>/respond/", views.MatchProposalRespondView.as_view()),
     path("concern-reports/", views.ConcernReportCreateView.as_view()),
 ]
