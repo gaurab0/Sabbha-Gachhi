@@ -805,9 +805,9 @@ class TestMoolgramAndMultipleMatches(TestCase):
 
 
 class TestCasteSurnamePreference(TestCase):
-    """The optional identity filter never changes mandatory gotra exclusion."""
+    """Shared identity is required by default; the opt-in never bypasses gotra."""
 
-    def _make_reg(self, email, gender, *, gotra, name, caste="", enabled=False):
+    def _make_reg(self, email, gender, *, gotra, name, caste="", allow_different=False):
         User = get_user_model()
         user = User.objects.create_user(email=email, password="testpass", email_verified=True)
         return Registration.objects.create(
@@ -820,7 +820,7 @@ class TestCasteSurnamePreference(TestCase):
             mool_gram=f"Village-{email}",
             candidate_caste=caste,
             candidate_surname=name.split()[-1] if name.strip() else "",
-            same_caste_or_surname=enabled,
+            allow_different_caste_or_surname=allow_different,
         )
 
     def _matched_names(self, bride):
@@ -830,7 +830,7 @@ class TestCasteSurnamePreference(TestCase):
             for candidate, _ in result["final_matches"]
         }
 
-    def test_unchecked_excludes_same_gotra_and_ignores_caste_and_surname(self):
+    def test_default_requires_shared_caste_or_surname_and_excludes_same_gotra(self):
         bride = self._make_reg(
             "filter-off-bride@test.com", Registration.Gender.BRIDE,
             gotra="Kashyapa", name="Asha Devi", caste="Community A",
@@ -844,12 +844,21 @@ class TestCasteSurnamePreference(TestCase):
             gotra="Atri", name="Rohan Kumar", caste="Community B",
         )
 
-        self.assertEqual(self._matched_names(bride), {unrelated.candidate_full_name})
+        self.assertEqual(self._matched_names(bride), set())
+        log = MatchAttemptLog.objects.get(registration=bride)
+        rejected = next(
+            item for item in log.candidates_considered
+            if item["candidate_reference"] == unrelated.reference
+        )
+        self.assertIn(
+            "CASTE_SURNAME_MISMATCH",
+            {reason["code"] for reason in rejected["reasons"]},
+        )
 
-    def test_checked_keeps_shared_caste_or_surname_and_excludes_same_gotra(self):
+    def test_checkbox_allows_different_caste_and_surname_but_excludes_same_gotra(self):
         bride = self._make_reg(
             "filter-on-bride@test.com", Registration.Gender.BRIDE,
-            gotra="Kashyapa", name="Asha Sharma", caste=" Community A ", enabled=True,
+            gotra="Kashyapa", name="Asha Sharma", caste=" Community A ", allow_different=True,
         )
         same_caste = self._make_reg(
             "filter-on-caste@test.com", Registration.Gender.GROOM,
@@ -870,7 +879,11 @@ class TestCasteSurnamePreference(TestCase):
 
         self.assertEqual(
             self._matched_names(bride),
-            {same_caste.candidate_full_name, same_surname.candidate_full_name},
+            {
+                same_caste.candidate_full_name,
+                same_surname.candidate_full_name,
+                unrelated.candidate_full_name,
+            },
         )
         log = MatchAttemptLog.objects.get(registration=bride)
         rejected = next(
@@ -884,7 +897,7 @@ class TestCasteSurnamePreference(TestCase):
 
         no_identity = self._make_reg(
             "filter-missing-user@test.com", Registration.Gender.BRIDE,
-            gotra="Kashyapa", name="", enabled=True,
+            gotra="Kashyapa", name="", allow_different=True,
         )
         other = self._make_reg(
             "filter-missing-candidate@test.com", Registration.Gender.GROOM,
@@ -896,7 +909,7 @@ class TestCasteSurnamePreference(TestCase):
 
         user_with_surname = self._make_reg(
             "filter-missing-caste-user@test.com", Registration.Gender.BRIDE,
-            gotra="Vatsa", name="Asha Sharma", caste="", enabled=True,
+            gotra="Vatsa", name="Asha Sharma", caste="", allow_different=True,
         )
         candidate_missing_caste = self._make_reg(
             "filter-missing-caste-candidate@test.com", Registration.Gender.GROOM,
@@ -920,9 +933,11 @@ class TestCasteSurnamePreference(TestCase):
     def test_saved_preference_is_included_in_status_response(self):
         registration = self._make_reg(
             "filter-status@test.com", Registration.Gender.BRIDE,
-            gotra="Kashyapa", name="Asha Sharma", caste="Community A", enabled=True,
+            gotra="Kashyapa", name="Asha Sharma", caste="Community A",
         )
-        self.assertTrue(RegistrationStatusSerializer(registration).data["same_caste_or_surname"])
+        self.assertFalse(
+            RegistrationStatusSerializer(registration).data["allow_different_caste_or_surname"]
+        )
 
 
 # ---------------------------------------------------------------------------

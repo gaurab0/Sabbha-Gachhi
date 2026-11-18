@@ -54,8 +54,8 @@ export interface CandidateDetails {
     preferredCities: string[]
     /** Gotras the family will not marry into (gotra + pravara restrictions). */
     excludedGotras: string[]
-    /** Require a shared caste or surname, in addition to mandatory gotra exclusion. */
-    sameCasteOrSurname?: boolean
+    /** Allow a different caste and surname; same identity is preferred by default. */
+    allowDifferentCasteOrSurname?: boolean
     notes?: string
   }
 }

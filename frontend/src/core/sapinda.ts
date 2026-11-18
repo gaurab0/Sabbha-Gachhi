@@ -130,7 +130,7 @@ export function buildShortlist(profile: Profile, all: Profile[]): ShortlistEntry
 
     // Keep the standard exclusion local to shortlist generation as a second
     // guard in case screening data is stale or was produced by an older client.
-    if (own.preferences.sameCasteOrSurname) {
+    if (!own.preferences.allowDifferentCasteOrSurname) {
       const ownCaste = normalizeIdentity(own.caste)
       const otherCaste = normalizeIdentity(other.candidate.caste)
       const ownSurname = normalizeIdentity(own.surname)

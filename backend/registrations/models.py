@@ -118,11 +118,12 @@ class Registration(models.Model):
     consent_own_words = models.TextField(blank=True)
 
     # ---- Matching preferences ------------------------------------------------
-    same_caste_or_surname = models.BooleanField(
+    allow_different_caste_or_surname = models.BooleanField(
         default=False,
         help_text=(
-            "When True the matching engine will additionally require candidates to share "
-            "the user's caste OR surname. Gotra exclusion is always enforced regardless."
+            "When True candidates may have a different caste and surname. By default "
+            "the matching engine requires a shared caste or surname when available. "
+            "Gotra exclusion is always enforced regardless."
         ),
     )
     preferred_age_min = models.IntegerField(null=True, blank=True)

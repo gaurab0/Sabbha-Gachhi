@@ -10,7 +10,7 @@ export function Navbar() {
   const { isAuthenticated, logout } = useAuth();
 
   return (
-    <header className="bg-bg border-b border-b-border shadow-xs sticky top-0 z-40 backdrop-blur-xs bg-bg/95">
+    <header className="public-header bg-bg border-b border-b-border shadow-xs sticky top-0 z-40 backdrop-blur-xs bg-bg/95">
       <div className="container container--wide flex items-center justify-between gap-4 py-3">
         <Link
           to="/"
@@ -122,7 +122,7 @@ export function Navbar() {
 export function Footer() {
   const { isStaff } = useAuth();
   return (
-    <footer className="border-t border-t-border py-8">
+    <footer className="public-footer border-t border-t-border py-8">
       <div className="container flex max-w-255 flex-wrap items-center justify-center gap-x-8 gap-y-3 text-center max-md:flex-col max-md:gap-4 md:justify-between md:text-left">
         <p className="m-0 font-sans text-[0.83rem] text-text/50">
           Sabha Gachhi &middot; Saurath Panji Tradition &middot; Non-Profit

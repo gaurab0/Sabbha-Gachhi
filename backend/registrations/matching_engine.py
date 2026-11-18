@@ -161,9 +161,9 @@ def _gotra_reason(me: _Profile, other: _Profile) -> tuple[str, str] | None:
     return None
 
 
-def _caste_surname_reason(me: _Profile, other: _Profile, enabled: bool) -> tuple[str, str] | None:
-    """Apply the optional shared-caste-or-surname filter when usable values exist."""
-    if not enabled:
+def _caste_surname_reason(me: _Profile, other: _Profile, allow_different: bool) -> tuple[str, str] | None:
+    """Require a shared caste or surname unless the family allows differences."""
+    if allow_different:
         return None
     same_caste = bool(me.caste_key and other.caste_key and me.caste_key == other.caste_key)
     same_surname = bool(me.surname_key and other.surname_key and me.surname_key == other.surname_key)
@@ -398,7 +398,7 @@ def run_matching_engine(registration: Registration) -> dict:
 
         gotra_reason = _gotra_reason(me, other)
         caste_surname_reason = _caste_surname_reason(
-            me, other, getattr(registration, "same_caste_or_surname", False)
+            me, other, getattr(registration, "allow_different_caste_or_surname", False)
         )
         if gotra_reason is None:
             post_gotra_size += 1

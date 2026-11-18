@@ -76,10 +76,12 @@ export default function StatusPage({ onReportConcern }: StatusPageProps) {
       setConfirmingWithdraw(false)
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) {
-        // Already withdrawn (e.g. retried in another tab): the backend is
-        // idempotent, so reflect the withdrawn state instead of erroring.
-        setWithdrawn(true)
-        setConfirmingWithdraw(false)
+        // The endpoint is idempotent for an existing withdrawn registration.
+        // A 404 therefore means the server could not find the registration;
+        // don't show a success state for a request that did not update it.
+        setWithdrawError(
+          "We couldn't find this registration. Reload the page and try again."
+        )
       } else if (err instanceof ApiError && err.status === 403) {
         setWithdrawError("You don't have permission to withdraw this registration.")
       } else if (err instanceof ApiError && err.status === 401) {

@@ -21,7 +21,7 @@ const heroProof = [
 
 export function Hero() {
   return (
-    <section className="pt-[clamp(3.5rem,7vw,5.25rem)] pb-[clamp(3rem,6vw,4.5rem)]">
+    <section className="landing-hero pt-[clamp(3.5rem,7vw,5.25rem)] pb-[clamp(3rem,6vw,4.5rem)]">
       <div className="container">
         <div className="mx-auto max-w-175 text-center">
           <p className="m-0 mb-[1.4rem] flex items-center justify-center gap-[0.9rem] font-sans text-[0.78rem] font-medium tracking-[0.14em] text-text/62 uppercase max-sm:gap-2 max-sm:text-[0.68rem] max-sm:tracking-widest max-sm:[&>span]:hidden">

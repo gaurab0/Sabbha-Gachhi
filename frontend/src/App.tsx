@@ -1,4 +1,5 @@
-import { Route, Routes } from "react-router-dom";
+import { useLayoutEffect, useRef } from "react";
+import { Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import AboutPage from "./components/AboutPage";
 import SupportPage from "./components/Donation";
 import SaurathMelaPage from "./components/Mela";
@@ -40,61 +41,103 @@ function LandingPage() {
   );
 }
 
+function RouteScrollManager() {
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const positions = useRef(new Map<string, number>());
+  const currentKey = useRef(location.key);
+
+  useLayoutEffect(() => {
+    const previousRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    return () => {
+      window.history.scrollRestoration = previousRestoration;
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const previousKey = currentKey.current;
+    positions.current.set(previousKey, window.scrollY);
+
+    if (navigationType === "POP") {
+      window.scrollTo(0, positions.current.get(location.key) ?? 0);
+    } else if (location.hash) {
+      const anchorId = decodeURIComponent(location.hash.slice(1));
+      document.getElementById(anchorId)?.scrollIntoView();
+    } else {
+      window.scrollTo(0, 0);
+    }
+
+    currentKey.current = location.key;
+
+    // Keep scroll history bounded during long sessions.
+    if (positions.current.size > 30) {
+      const oldestKey = positions.current.keys().next().value;
+      if (oldestKey && oldestKey !== location.key) positions.current.delete(oldestKey);
+    }
+  }, [location.hash, location.key, navigationType]);
+
+  return null;
+}
+
 export default function App() {
   return (
-    <Routes>
-      <Route element={<PublicLayout />}>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/mela" element={<SaurathMelaPage />} />
-        <Route path="/support" element={<SupportPage />} />
-        <Route path="/status-check" element={<TokenCheckPage />} />
-        <Route
-          path="/register/*"
-          element={
-            <VerifiedRoute>
-              <RegistrationFlow />
-            </VerifiedRoute>
-          }
-        />
-        <Route
-          path="/status"
-          element={
-            <VerifiedRoute>
-              <StatusRoute />
-            </VerifiedRoute>
-          }
-        />
-        <Route
-          path="/status/:reference"
-          element={
-            <VerifiedRoute>
-              <StatusRoute />
-            </VerifiedRoute>
-          }
-        />
-        <Route
-          path="/status/match/:matchId"
-          element={
-            <FullyVerifiedRoute>
-              <ProposalRoute />
-            </FullyVerifiedRoute>
-          }
-        />
-        <Route
-          path="/concern"
-          element={
-            <VerifiedRoute>
-              <ConcernRoute />
-            </VerifiedRoute>
-          }
-        />
-      </Route>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/signup" element={<SignupPage />} />
-      <Route path="/verify-email" element={<VerifyEmailPage />} />
-      <Route path="/verify-phone" element={<PhoneVerifyPage />} />
-      <Route path="/panjikar/*" element={<AdminRoute><PanjikarPage /></AdminRoute>} />
-    </Routes>
+    <>
+      <RouteScrollManager />
+      <Routes>
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/mela" element={<SaurathMelaPage />} />
+          <Route path="/support" element={<SupportPage />} />
+          <Route path="/status-check" element={<TokenCheckPage />} />
+          <Route
+            path="/register/*"
+            element={
+              <VerifiedRoute>
+                <RegistrationFlow />
+              </VerifiedRoute>
+            }
+          />
+          <Route
+            path="/status"
+            element={
+              <VerifiedRoute>
+                <StatusRoute />
+              </VerifiedRoute>
+            }
+          />
+          <Route
+            path="/status/:reference"
+            element={
+              <VerifiedRoute>
+                <StatusRoute />
+              </VerifiedRoute>
+            }
+          />
+          <Route
+            path="/status/match/:matchId"
+            element={
+              <FullyVerifiedRoute>
+                <ProposalRoute />
+              </FullyVerifiedRoute>
+            }
+          />
+          <Route
+            path="/concern"
+            element={
+              <VerifiedRoute>
+                <ConcernRoute />
+              </VerifiedRoute>
+            }
+          />
+        </Route>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/verify-phone" element={<PhoneVerifyPage />} />
+        <Route path="/panjikar/*" element={<AdminRoute><PanjikarPage /></AdminRoute>} />
+      </Routes>
+    </>
   );
 }

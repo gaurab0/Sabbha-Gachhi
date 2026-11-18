@@ -34,6 +34,16 @@ from .serializers import (
 )
 
 
+def _current_registration_for(user):
+    """Return the newest registration shown to the signed-in user.
+
+    Owners can have multiple rows because a withdrawn family may register
+    again. Keep status, withdrawal, and concern reports pointed at the same
+    row instead of relying on a single-object lookup.
+    """
+    return Registration.objects.filter(owner=user).order_by("-created_at", "-pk").first()
+
+
 class RegistrationCreateView(APIView):
     """POST /api/registrations/ — requires login and stores the owner."""
 
@@ -137,7 +147,7 @@ class MyRegistrationStatusView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        registration = Registration.objects.filter(owner=request.user).first()
+        registration = _current_registration_for(request.user)
         if not request.user.email_verified:
             payload = {
                 "email_verified": False,
@@ -165,7 +175,9 @@ class MyRegistrationWithdrawView(APIView):
     """
 
     def post(self, request):
-        registration = get_object_or_404(Registration, owner=request.user)
+        registration = _current_registration_for(request.user)
+        if registration is None:
+            return Response(status=status.HTTP_404_NOT_FOUND)
         reason = (request.data.get("reason") or "").strip()[:200]
         if registration.withdrawn:
             if reason and reason != registration.withdrawn_reason:
@@ -351,7 +363,7 @@ class ConcernReportCreateView(APIView):
         serializer = ConcernReportSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        registration = Registration.objects.filter(owner=request.user).first()
+        registration = _current_registration_for(request.user)
 
         report = ConcernReport.objects.create(
             registration=registration,

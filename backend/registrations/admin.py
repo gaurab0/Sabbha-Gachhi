@@ -45,7 +45,7 @@ class RegistrationAdmin(admin.ModelAdmin):
             "fields": (
                 "preferred_age_min", "preferred_age_max",
                 "preferred_location", "preferred_education",
-                "same_caste_or_surname",
+                "allow_different_caste_or_surname",
             )
         }),
         ("Lineage", {

@@ -49,7 +49,7 @@ function buildRegistrationPayload(
     preferred_age_max: preferences.ageMax ? Number(preferences.ageMax) : null,
     preferred_location: preferences.location,
     preferred_education: preferences.education,
-    same_caste_or_surname: preferences.sameCasteOrSurname,
+    allow_different_caste_or_surname: preferences.allowDifferentCasteOrSurname,
     gotra: lineage.gotra,
     mool_gram: lineage.moolGram,
     paternal_line: lineage.paternal.map((e) => ({
@@ -275,9 +275,9 @@ const COPY: Record<LanguageCode, CopyStrings> = {
       locationLabel: "Preferred location",
       educationLabel: "Preferred education level",
       optionalNote: "Leave anything blank if there's no strong preference.",
-      sameCasteLabel: "Match from same caste or surname",
+      sameCasteLabel: "Allow matches from a different caste or surname",
       sameCasteHelp:
-        "If selected, matches will only be proposed from people with the same caste or surname as you. Leave unchecked to see all matches. Gotra is always excluded either way.",
+        "By default, matches are limited to people sharing your caste or surname when that information is available. Select this to allow matches without a shared caste or surname. Gotra restrictions still apply.",
     },
     lineage: {
       kicker: "Lineage",
@@ -400,9 +400,9 @@ const COPY: Record<LanguageCode, CopyStrings> = {
       locationLabel: "पसंदीदा स्थान",
       educationLabel: "पसंदीदा शिक्षा स्तर",
       optionalNote: "यदि कोई खास पसंद नहीं है तो खाली छोड़ दें।",
-      sameCasteLabel: "समान जाति या उपनाम से रिश्ता",
+      sameCasteLabel: "अलग जाति या उपनाम में भी रिश्ता स्वीकार करें",
       sameCasteHelp:
-        "यदि चुना गया है, तो केवल समान जाति या उपनाम वाले लोगों से रिश्ते प्रस्तावित होंगे। सभी रिश्ते गोत्र के आधार पर छाँटे जाते हैं।",
+        "डिफ़ॉल्ट रूप से, उपलब्ध जानकारी के अनुसार समान जाति या उपनाम वाले लोगों से ही रिश्ता प्रस्तावित होगा। अलग जाति या उपनाम वाले रिश्तों की अनुमति देने के लिए चुनें। गोत्र के नियम लागू रहेंगे।",
     },
     lineage: {
       kicker: "वंशावली",
@@ -525,9 +525,9 @@ const COPY: Record<LanguageCode, CopyStrings> = {
       locationLabel: "पसंदीदा स्थान",
       educationLabel: "पसंदीदा शिक्षा स्तर",
       optionalNote: "जँ कोनो खास पसंद नहि अछि त' खाली छोड़ू।",
-      sameCasteLabel: "समान जाति वा उपनामसँ रिश्ता",
+      sameCasteLabel: "अलग जाति वा उपनाममे सेहो रिश्ता स्वीकार करू",
       sameCasteHelp:
-        "जँ चुनल जाइत अछि, तँ समान जाति वा उपनामवला लोकसँ रिश्ता प्रस्तावित होयत। सभ रिश्तामे गोत्र निष्कासित रहत।",
+        "डिफ़ॉल्ट रूपसँ उपलब्ध जानकारीक अनुसार समान जाति वा उपनामवला लोकसँ रिश्ता प्रस्तावित होयत। अलग जाति वा उपनामवला रिश्ताक अनुमति देबाक लेल चुनू। गोत्रक नियम लागू रहत।",
     },
     lineage: {
       kicker: "वंशावली",
@@ -615,8 +615,8 @@ interface PartnerPreferences {
   ageMax: string;
   location: string;
   education: string;
-  /** When true, require shared caste or surname in addition to gotra exclusion. */
-  sameCasteOrSurname: boolean;
+  /** When true, allow a different caste and surname; gotra rules still apply. */
+  allowDifferentCasteOrSurname: boolean;
 }
 
 type AncestorLabelKey =
@@ -749,7 +749,7 @@ export default function RegistrationFlow(): React.ReactElement {
     ageMax: "",
     location: "",
     education: "",
-    sameCasteOrSurname: false,
+    allowDifferentCasteOrSurname: false,
   });
 
   const [lineage, setLineage] = useState<Lineage>(initialLineage);
@@ -844,9 +844,20 @@ export default function RegistrationFlow(): React.ReactElement {
   };
 
   return (
-    <main className="container py-16">
+    <main className="container registration-page">
       <p className="text-caption text-text/60 tracking-wider mb-2">{t.brand}</p>
       <p className="text-caption text-text/60 mb-8">{t.stepLabels[step]}</p>
+      <div
+        className="registration-progress"
+        role="progressbar"
+        aria-label={t.stepLabels[step]}
+        aria-valuemin={1}
+        aria-valuemax={STEP_ORDER.length}
+        aria-valuenow={stepIndex + 1}
+        style={{ "--registration-progress": `${((stepIndex + 1) / STEP_ORDER.length) * 100}%` } as React.CSSProperties}
+      >
+        <span />
+      </div>
       <div className="card max-w-[620px]">
         {step === "language" && (
           <LanguageStep language={language} setLanguage={setLanguage} t={t} onNext={goNext} />
@@ -1244,8 +1255,8 @@ function PreferencesStep({ data, setData, t, showAgeError, onNext, onBack }: Pre
         <label style={{ display: "flex", alignItems: "flex-start", gap: "10px", cursor: "pointer", opacity: 1 }}>
           <input
             type="checkbox"
-            checked={data.sameCasteOrSurname}
-            onChange={(e) => setData({ ...data, sameCasteOrSurname: e.target.checked })}
+            checked={data.allowDifferentCasteOrSurname}
+            onChange={(e) => setData({ ...data, allowDifferentCasteOrSurname: e.target.checked })}
             style={{ marginTop: "3px", flexShrink: 0, accentColor: "var(--sindoor)", width: "16px", height: "16px" }}
           />
           <span>

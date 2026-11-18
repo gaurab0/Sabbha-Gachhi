@@ -26,7 +26,7 @@ export interface RegistrationPayload {
   preferred_education: string;
   gotra: string;
   mool_gram: string;
-  same_caste_or_surname: boolean;
+  allow_different_caste_or_surname: boolean;
   paternal_line: { label: string; name: string }[];
   maternal_line: { label: string; name: string }[];
   consent_choice: string;
@@ -48,7 +48,7 @@ export interface RegistrationStatusResponse {
   withdrawn_at?: string | null;
   email_verified?: boolean;
   registration?: unknown;
-  same_caste_or_surname?: boolean;
+  allow_different_caste_or_surname?: boolean;
   preferred_age_min?: number | null;
   preferred_age_max?: number | null;
   preferred_location?: string;
