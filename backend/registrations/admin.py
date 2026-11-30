@@ -1,4 +1,13 @@
+import mimetypes
+from pathlib import PurePosixPath
+
+from django.conf import settings
 from django.contrib import admin
+from django.core.exceptions import SuspiciousFileOperation
+from django.core.files.storage import default_storage
+from django.http import FileResponse, Http404
+from django.urls import path, reverse
+from django.utils.html import format_html
 
 from .models import ConcernReport, MatchAttemptLog, MatchProposal, Registration
 
@@ -6,19 +15,99 @@ from .models import ConcernReport, MatchAttemptLog, MatchProposal, Registration
 @admin.register(Registration)
 class RegistrationAdmin(admin.ModelAdmin):
     list_display = [
+        "photo_thumbnail",
         "reference",
         "candidate_full_name",
-        "candidate_gender",
+        "candidate_surname",
+        "candidate_current_city",
         "verification_status",
         "withdrawn",
         "created_at",
     ]
     list_filter = ["verification_status", "candidate_gender", "withdrawn"]
     search_fields = [
-        "reference", "candidate_full_name", "guardian_name",
-        "guardian_phone", "guardian_email",
+        "candidate_full_name", "candidate_surname", "candidate_current_city",
     ]
-    readonly_fields = ["reference", "created_at", "updated_at", "owner"]
+    readonly_fields = [
+        "reference", "created_at", "updated_at", "owner", "photo_preview",
+    ]
+
+    def get_urls(self):
+        urls = super().get_urls()
+        custom_urls = [
+            path(
+                "<path:object_id>/photo-preview/",
+                self.admin_site.admin_view(self.photo_file_view),
+                name="registrations_registration_photo_preview",
+            ),
+        ]
+        return custom_urls + urls
+
+    def _photo_src(self, obj):
+        photo = obj.candidate_photo
+        if not photo:
+            return ""
+
+        # Keep uploaded media private: serve it through this staff-only admin
+        # view instead of exposing MEDIA_ROOT through the web server.
+        value = photo.url if hasattr(photo, "url") else str(photo)
+        if value.startswith(settings.MEDIA_URL):
+            return reverse(
+                "admin:registrations_registration_photo_preview",
+                args=[obj.pk],
+            )
+        return value
+
+    @admin.display(description="Photo", ordering="candidate_photo")
+    def photo_thumbnail(self, obj):
+        src = self._photo_src(obj)
+        if not src:
+            return "No photo"
+        return format_html(
+            '<img src="{}" alt="Candidate photo" '
+            'style="max-height:50px;max-width:50px;border-radius:6px;object-fit:cover;" />',
+            src,
+        )
+
+    @admin.display(description="Candidate photo")
+    def photo_preview(self, obj):
+        src = self._photo_src(obj)
+        if not src:
+            return "No photo"
+        return format_html(
+            '<img src="{}" alt="Candidate photo" '
+            'style="max-height:220px;border-radius:10px;object-fit:contain;" />',
+            src,
+        )
+
+    def photo_file_view(self, request, object_id):
+        registration = self.get_object(request, object_id)
+        if registration is None or not self.has_view_permission(request, registration):
+            raise Http404
+
+        photo = registration.candidate_photo
+        if not photo:
+            raise Http404
+        stored_photo = photo.url if hasattr(photo, "url") else str(photo)
+        if not stored_photo.startswith(settings.MEDIA_URL):
+            raise Http404
+        storage_name = stored_photo[len(settings.MEDIA_URL):].lstrip("/")
+        if (
+            not storage_name
+            or "\\" in storage_name
+            or ".." in PurePosixPath(storage_name).parts
+        ):
+            raise Http404
+        try:
+            photo = default_storage.open(storage_name, "rb")
+        except (FileNotFoundError, OSError, ValueError, SuspiciousFileOperation):
+            raise Http404
+
+        content_type = mimetypes.guess_type(storage_name)[0] or "application/octet-stream"
+        response = FileResponse(photo, content_type=content_type)
+        response["Cache-Control"] = "private, no-store"
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
 
     fieldsets = (
         ("Registration", {
@@ -38,7 +127,7 @@ class RegistrationAdmin(admin.ModelAdmin):
             "fields": (
                 "candidate_full_name", "candidate_gender", "candidate_dob",
                 "candidate_caste", "candidate_surname", "candidate_education", "candidate_occupation", "candidate_current_city",
-                "candidate_photo",
+                "candidate_photo", "photo_preview",
             )
         }),
         ("Partner preferences", {
