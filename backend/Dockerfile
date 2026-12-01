@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-FROM python:3.13.7-slim-bookworm AS builder
+FROM python:3.13.18-slim-bookworm AS builder
 ENV VIRTUAL_ENV=/opt/venv PATH=/opt/venv/bin:$PATH PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential libjpeg62-turbo-dev zlib1g-dev \
@@ -10,7 +10,7 @@ COPY requirements.txt ./
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install --upgrade pip && pip install -r requirements.txt
 
-FROM python:3.13.7-slim-bookworm AS runtime-base
+FROM python:3.13.18-slim-bookworm AS runtime-base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     VIRTUAL_ENV=/opt/venv PATH=/opt/venv/bin:$PATH \
     DJANGO_SETTINGS_MODULE=core.settings

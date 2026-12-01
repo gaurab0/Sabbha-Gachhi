@@ -39,8 +39,11 @@ function maskEmail(email: string): string {
 export function VerifyEmailPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const token = params.get("token");
   const { emailVerified, setVerified } = useAuth();
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">(
+    token ? "loading" : "idle"
+  );
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [meLoaded, setMeLoaded] = useState(false);
@@ -61,12 +64,13 @@ export function VerifyEmailPage() {
   const [newEmail, setNewEmail] = useState("");
   const [password, setPassword] = useState("");
   const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
-  const token = params.get("token");
+  const tokenVerificationStarted = useRef<string | null>(null);
+  const accountAlreadyVerified = useRef(false);
 
   useEffect(() => {
-    setMeError(false);
     fetchMe()
       .then((me) => {
+        accountAlreadyVerified.current = me.email_verified;
         setEmail(me.email);
         // Default the UI to whatever the server actually issues, so users
         // aren't told to click a link that was never sent. An explicit
@@ -102,7 +106,6 @@ export function VerifyEmailPage() {
 
   const doVerifyToken = useCallback(
     async (raw: string) => {
-      setStatus("loading");
       setMessage("");
       try {
         await verifyEmail({ token: raw });
@@ -133,8 +136,19 @@ export function VerifyEmailPage() {
   );
 
   useEffect(() => {
-    if (token) void doVerifyToken(token);
-  }, [token, doVerifyToken]);
+    if (
+      !token ||
+      !meLoaded ||
+      meError ||
+      emailVerified ||
+      accountAlreadyVerified.current ||
+      tokenVerificationStarted.current === token
+    ) {
+      return;
+    }
+    tokenVerificationStarted.current = token;
+    void doVerifyToken(token);
+  }, [token, meLoaded, meError, emailVerified, doVerifyToken]);
 
   const handleResend = async () => {
     if (resendInFlight.current) return; // drop duplicate clicks/keys
@@ -241,11 +255,6 @@ export function VerifyEmailPage() {
     }
   };
 
-  if (emailVerified) {
-    navigate(phoneRequired ? "/verify-phone" : "/", { replace: true });
-    return null;
-  }
-
   // Load failure (network/5xx — not a 401, which routes to login above
   // via the effect): show an error with Retry instead of stranding the
   // user. Retry re-runs the /me/ fetch through the meRetry counter.
@@ -263,7 +272,11 @@ export function VerifyEmailPage() {
           <button
             type="button"
             className="ve-btn"
-            onClick={() => setMeRetry((c) => c + 1)}
+            onClick={() => {
+              setMeLoaded(false);
+              setMeError(false);
+              setMeRetry((c) => c + 1);
+            }}
           >
             Retry
           </button>

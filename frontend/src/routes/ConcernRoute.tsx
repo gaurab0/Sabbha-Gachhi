@@ -9,15 +9,17 @@ export function ConcernRoute() {
 
   return (
     <ReportConcernForm
+      key={reference}
       registrationId={reference}
       onSubmit={async (submission) => {
         await submitConcernReport({
+          registration_reference_text: submission.registrationId,
           topic: submission.topic,
           description: submission.description,
-          contactBack: submission.contactBack,
+          contact_back: submission.contactBack,
         });
       }}
-      onBackToStatus={() => navigate(-1)}
+      onBackToStatus={() => navigate("/status")}
     />
   );
 }

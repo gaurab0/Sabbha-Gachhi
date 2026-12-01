@@ -11,8 +11,8 @@ import {
 /**
  * RegistrationFlow
  * Component 1 of the Sabha Gachhi matrimonial-registration site.
- * Frontend only — all "submission" is mocked with a local delay.
- * Fully localized: once a language is chosen on step 1, every
+ * Multi-step family registration with localized screens. Once a language is
+ * chosen on step 1, every
  * subsequent screen (labels, help text, buttons) renders in that
  * language for the rest of the flow.
  */
@@ -163,6 +163,7 @@ interface CopyStrings {
     help: string;
     gotraLabel: string;
     gotraPlaceholder: string;
+    gotraRequired: string;
     moolGramLabel: string;
     paternalTitle: string;
     maternalTitle: string;
@@ -188,6 +189,7 @@ interface CopyStrings {
     defaultName: string;
     submit: string;
     submitting: string;
+    submitError: string;
   };
   confirmation: {
     kicker: string;
@@ -285,6 +287,7 @@ const COPY: Record<LanguageCode, CopyStrings> = {
       help: "This is used only to check for sapinda relation — never shown to a prospective match. Fill in what you know; the panjikar can help complete the rest.",
       gotraLabel: "Gotra / Mool",
       gotraPlaceholder: "Select gotra",
+      gotraRequired: "Required to continue.",
       moolGramLabel: "Ancestral village (Mool gram)",
       paternalTitle: "Paternal line",
       maternalTitle: "Maternal line",
@@ -314,6 +317,7 @@ const COPY: Record<LanguageCode, CopyStrings> = {
       defaultName: "The candidate",
       submit: "Submit registration",
       submitting: "Submitting…",
+      submitError: "We couldn't submit your registration. Your details are still here; please check your connection and try again.",
     },
     confirmation: {
       kicker: "Registration received",
@@ -410,6 +414,7 @@ const COPY: Record<LanguageCode, CopyStrings> = {
       help: "इसका उपयोग केवल सपिंड संबंध जांचने के लिए किया जाता है — यह कभी भी संभावित रिश्ते को नहीं दिखाया जाता। जो जानते हैं वह भरें; बाकी में पंजीकार मदद कर सकते हैं।",
       gotraLabel: "गोत्र / मूल",
       gotraPlaceholder: "गोत्र चुनें",
+      gotraRequired: "आगे बढ़ने के लिए यह जानकारी आवश्यक है।",
       moolGramLabel: "पैतृक गाँव (मूल ग्राम)",
       paternalTitle: "पितृ पक्ष",
       maternalTitle: "मातृ पक्ष",
@@ -439,6 +444,7 @@ const COPY: Record<LanguageCode, CopyStrings> = {
       defaultName: "उम्मीदवार",
       submit: "पंजीकरण सबमिट करें",
       submitting: "सबमिट किया जा रहा है…",
+      submitError: "पंजीकरण जमा नहीं हो सका। आपकी जानकारी यहीं सुरक्षित है; कृपया कनेक्शन जाँचकर फिर कोशिश करें।",
     },
     confirmation: {
       kicker: "पंजीकरण प्राप्त हुआ",
@@ -535,6 +541,7 @@ const COPY: Record<LanguageCode, CopyStrings> = {
       help: "एकर उपयोग सिर्फ सपिंड संबंध जाँचबाक लेल होइत अछि — ई कहियो संभावित रिश्तादारकेँ नहि देखाओल जाइत अछि। जे जानैत छी से भरू; बाकीमे पंजीकार मदद क' सकैत छथि।",
       gotraLabel: "गोत्र / मूल",
       gotraPlaceholder: "गोत्र चुनू",
+      gotraRequired: "आगू बढ़बाक लेल ई जानकारी आवश्यक अछि।",
       moolGramLabel: "पैतृक गाम (मूल ग्राम)",
       paternalTitle: "पितृ पक्ष",
       maternalTitle: "मातृ पक्ष",
@@ -564,6 +571,7 @@ const COPY: Record<LanguageCode, CopyStrings> = {
       defaultName: "उम्मीदवार",
       submit: "पंजीकरण जमा करू",
       submitting: "जमा कएल जा रहल अछि…",
+      submitError: "पंजीकरण जमा नहि भ' सकल। अहाँक जानकारी एतहि अछि; कनेक्शन जाँचि फेर कोशिश करू।",
     },
     confirmation: {
       kicker: "पंजीकरण प्राप्त भेल",
@@ -643,32 +651,41 @@ interface Lineage {
 }
 
 const GOTRAS = [
-  "Kashyapa",
-  "Atri",
-  "Bharadwaja",
-  "Vishvamitra",
-  "Gautama",
-  "Jamadagni",
-  "Vashishtha",
-  "Agastya",
-  "Angirasa",
-  "Bhrigu",
-  "Kaushika",
-  "Kutsa",
-  "Shandilya",
-  "Vatsa",
-  "Harita",
-  "Koundinya / Kaundinya",
-  "Mudgala",
-  "Maitraya / Maitreya",
-  "Parashara",
-  "Garga",
-  "Kapila",
-  "Kanva",
-  "Katyayana",
-  "Shaunaka",
-  "Vatsya",
-  "Dhananjaya",
+  { name: "Shandilya", devanagari: "शाण्डिल्य" },
+  { name: "Vatsa", devanagari: "वत्स" },
+  { name: "Kashyapa", devanagari: "काश्यप" },
+  { name: "Savarna", devanagari: "सावर्ण" },
+  { name: "Parashara", devanagari: "पराशर" },
+  { name: "Bharadwaja", devanagari: "भारद्वाज" },
+  { name: "Katyayana", devanagari: "कात्यायन" },
+  { name: "Gargya", devanagari: "गार्ग्य" },
+  { name: "Kaushika", devanagari: "कौशिक" },
+  { name: "Alambukaksha", devanagari: "अलम्बुकाक्ष" },
+  { name: "Krishnatreya", devanagari: "कृष्णात्रेय" },
+  { name: "Gautama", devanagari: "गौतम" },
+  { name: "Maudgalya", devanagari: "मौद्गल्य" },
+  { name: "Vashishtha", devanagari: "वशिष्ठ" },
+  { name: "Kaundinya", devanagari: "कौण्डिन्य" },
+  { name: "Upamanyu", devanagari: "उपमन्यु" },
+  { name: "Kapila", devanagari: "कपिल" },
+  { name: "Vishnuvriddhi", devanagari: "विष्णुवृद्धि" },
+  { name: "Tandi", devanagari: "तण्डि" },
+  { name: "Jatukarnya", devanagari: "जातुकर्ण्य" },
+  { name: "Maitraya / Maitreya", devanagari: "मैत्रेय" },
+  { name: "Angirasa", devanagari: "आङ्गिरस" },
+  { name: "Kutsa", devanagari: "कुत्स" },
+  { name: "Harita", devanagari: "हरित" },
+  { name: "Mudgala", devanagari: "मुद्गल" },
+  { name: "Garga", devanagari: "गर्ग" },
+  { name: "Kanva", devanagari: "कण्व" },
+  { name: "Shaunaka", devanagari: "शौनक" },
+  { name: "Vatsya", devanagari: "वात्स्य" },
+  { name: "Dhananjaya", devanagari: "धनञ्जय" },
+  { name: "Vishwamitra", devanagari: "विश्वामित्र" },
+  { name: "Jamadagni", devanagari: "जमदग्नि" },
+  { name: "Atri", devanagari: "अत्रि" },
+  { name: "Agastya", devanagari: "अगस्त्य" },
+  { name: "Bhrigu", devanagari: "भृगु" },
 ];
 
 const initialLineage: Lineage = {
@@ -720,6 +737,7 @@ export default function RegistrationFlow(): React.ReactElement {
   const [stepIndex, setStepIndex] = useState<number>(0);
   const [language, setLanguage] = useState<LanguageCode>("en");
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [registrationId, setRegistrationId] = useState<string | null>(null);
   const [forceAgeValidation, setForceAgeValidation] = useState(false);
 
@@ -762,7 +780,10 @@ export default function RegistrationFlow(): React.ReactElement {
   const t = COPY[language] || COPY.en;
   const step = STEP_ORDER[stepIndex];
 
-  const goNext = () => setStepIndex((i) => Math.min(i + 1, STEP_ORDER.length - 1));
+  const goNext = () => {
+    if (step === "lineage" && !lineage.gotra.trim()) return;
+    setStepIndex((i) => Math.min(i + 1, STEP_ORDER.length - 1));
+  };
   const goBack = () => setStepIndex((i) => Math.max(i - 1, 0));
 
   const updateAncestor = (side: LineageSide, idx: number, value: string) => {
@@ -798,6 +819,11 @@ export default function RegistrationFlow(): React.ReactElement {
     consent.choice === "agree" && consent.ownWords.trim().length > 0;
 
   const handleFinalSubmit = async () => {
+    setSubmitError(null);
+    if (!lineage.gotra.trim()) {
+      setStepIndex(STEP_ORDER.indexOf("lineage"));
+      return;
+    }
     if (validateDateOfBirth(candidate.dob)) {
       setForceAgeValidation(true);
       setStepIndex(STEP_ORDER.indexOf("candidate"));
@@ -833,6 +859,7 @@ export default function RegistrationFlow(): React.ReactElement {
       setRegistrationId(result.reference);
       goNext();
     } catch (err) {
+      setSubmitError(t.consent.submitError);
       if (err instanceof ApiError) {
         console.error("Registration validation failed:", err.body);
       } else {
@@ -896,6 +923,7 @@ export default function RegistrationFlow(): React.ReactElement {
             t={t}
             canSubmit={canSubmitConsent}
             submitting={submitting}
+            error={submitError}
             onSubmit={handleFinalSubmit}
             onBack={goBack}
           />
@@ -1379,14 +1407,19 @@ function LineageStep({ lineage, t, updateAncestor, addAncestor, onGotraChange, o
           <select
             id="lineageGotra"
             className="select"
+            required
+            aria-required="true"
             value={lineage.gotra}
             onChange={(e) => onGotraChange(e.target.value)}
           >
             <option value="">{t.lineage.gotraPlaceholder}</option>
             {GOTRAS.map((gotra) => (
-              <option key={gotra} value={gotra}>{gotra}</option>
+              <option key={gotra.name} value={gotra.name}>
+                {gotra.name} ({gotra.devanagari})
+              </option>
             ))}
           </select>
+          <p className="field-hint">{t.lineage.gotraRequired}</p>
         </div>
         <div className="field">
           <label className="label" htmlFor="lineageMoolGram">{t.lineage.moolGramLabel}</label>
@@ -1417,7 +1450,14 @@ function LineageStep({ lineage, t, updateAncestor, addAncestor, onGotraChange, o
 
       <div className="flex justify-between items-center border-t border-border pt-6 mt-2">
         <button type="button" className="btn-outline" onClick={onBack}>{t.common.back}</button>
-        <button type="button" className="btn-primary" onClick={onNext}>{t.common.continue}</button>
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={onNext}
+          disabled={!lineage.gotra.trim()}
+        >
+          {t.common.continue}
+        </button>
       </div>
     </section>
   );
@@ -1462,6 +1502,7 @@ interface ConsentStepProps {
   t: CopyStrings;
   canSubmit: boolean;
   submitting: boolean;
+  error: string | null;
   onSubmit: () => void;
   onBack: () => void;
 }
@@ -1473,6 +1514,7 @@ function ConsentStep({
   t,
   canSubmit,
   submitting,
+  error,
   onSubmit,
   onBack,
 }: ConsentStepProps) {
@@ -1520,6 +1562,8 @@ function ConsentStep({
       {consent.choice === "not-yet" && (
         <p className="text-body text-text/55 leading-relaxed mb-6">{t.consent.notYetHelp}</p>
       )}
+
+      {error && <p className="field-hint text-primary" role="alert">{error}</p>}
 
       <div className="quote-block mb-6">
         <p className="text-body leading-relaxed">{t.consent.photoConsentNote}</p>

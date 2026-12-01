@@ -4,8 +4,7 @@ import React, { useState } from "react";
  * ReportConcernForm
  * Component 4 of the Sabha Gachhi matrimonial-registration site.
  * Reached via a quiet link in the Status Page footer.
- * Frontend only — submission is mocked; wire a real API call
- * where marked.
+ * Reusable form whose parent supplies the authenticated report submission.
  */
 
 // ---------------------------------------------------------------- Types --
@@ -25,9 +24,9 @@ interface ConcernSubmission {
 }
 
 interface ReportConcernFormProps {
-  registrationId?: string;
-  onSubmit?: (submission: ConcernSubmission) => Promise<void> | void;
-  onBackToStatus?: () => void;
+  registrationId: string;
+  onSubmit: (submission: ConcernSubmission) => Promise<void> | void;
+  onBackToStatus: () => void;
 }
 
 // ---------------------------------------------------------------- Root --
@@ -40,7 +39,7 @@ const TOPIC_OPTIONS: { value: ConcernTopic; label: string }[] = [
 ];
 
 export default function ReportConcernForm({
-  registrationId = "",
+  registrationId,
   onSubmit,
   onBackToStatus,
 }: ReportConcernFormProps): React.ReactElement {
@@ -50,12 +49,14 @@ export default function ReportConcernForm({
   const [contactBack, setContactBack] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const canSubmit = description.trim().length > 0;
 
   const handleSubmit = async () => {
-    if (!canSubmit) return;
+    if (!canSubmit || submitting) return;
     setSubmitting(true);
+    setSubmitError(null);
     const submission: ConcernSubmission = {
       registrationId: regId,
       topic,
@@ -63,13 +64,10 @@ export default function ReportConcernForm({
       contactBack,
     };
     try {
-      if (onSubmit) {
-        await onSubmit(submission);
-      } else {
-        // MOCK — replace with a real API call.
-        await new Promise((resolve) => setTimeout(resolve, 700));
-      }
+      await onSubmit(submission);
       setSubmitted(true);
+    } catch {
+      setSubmitError("We couldn't send your concern. Your message is still here; please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -87,7 +85,7 @@ export default function ReportConcernForm({
             Nothing about this is shared with anyone else involved in the
             registration or match.
           </p>
-          <button type="button" className="mh-btn mh-btn-ghost" onClick={() => onBackToStatus?.()}>
+          <button type="button" className="mh-btn mh-btn-ghost" onClick={onBackToStatus}>
             Back to status
           </button>
         </main>
@@ -100,7 +98,7 @@ export default function ReportConcernForm({
       <style>{STYLES}</style>
 
       <header className="mh-header">
-        <button type="button" className="mh-back-link" onClick={() => onBackToStatus?.()}>
+        <button type="button" className="mh-back-link" onClick={onBackToStatus}>
           ← Back to status
         </button>
         <div className="mh-header-mark" aria-hidden="true">⟡</div>
@@ -119,10 +117,12 @@ export default function ReportConcernForm({
         </p>
 
         <div className="mh-field">
-          <label>Registration reference (if you have it)</label>
+          <label htmlFor="concern-reference">Registration reference (if you have it)</label>
           <input
+            id="concern-reference"
             value={regId}
             onChange={(e) => setRegId(e.target.value)}
+            maxLength={20}
             placeholder="e.g. SG-482913"
           />
         </div>
@@ -144,8 +144,9 @@ export default function ReportConcernForm({
         </div>
 
         <div className="mh-field">
-          <label>What happened, in your own words</label>
+          <label htmlFor="concern-description">What happened, in your own words</label>
           <textarea
+            id="concern-description"
             rows={5}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -154,10 +155,12 @@ export default function ReportConcernForm({
         </div>
 
         <div className="mh-field">
-          <label>Best way to reach you back (optional)</label>
+          <label htmlFor="concern-contact-back">Best way to reach you back (optional)</label>
           <input
+            id="concern-contact-back"
             value={contactBack}
             onChange={(e) => setContactBack(e.target.value)}
+            maxLength={200}
             placeholder="Phone or email — only if you'd like a follow-up"
           />
         </div>
@@ -173,6 +176,7 @@ export default function ReportConcernForm({
             {submitting ? "Sending…" : "Send privately"}
           </button>
         </div>
+        {submitError && <p className="mh-error" role="alert">{submitError}</p>}
       </main>
     </div>
   );
@@ -282,6 +286,7 @@ const STYLES = `
   color: var(--ink);
   margin: 0 0 24px;
 }
+.mh-error { color: #8f1d2c; font-size: 14px; margin: 16px 0 0; }
 
 .mh-field { margin-bottom: 20px; }
 .mh-field label {

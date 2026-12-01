@@ -103,11 +103,6 @@ export function PhoneVerifyPage() {
     return () => clearTimeout(t);
   }, [expiresIn]);
 
-  if (phoneVerified) {
-    navigate("/", { replace: true });
-    return null;
-  }
-
   const startWith = async (iso: string, nat: string, ch: typeof channel) => {
     setStatus("loading");
     setMessage("");

@@ -138,15 +138,11 @@ added later, its target runs inside the frontend container and should use
 `http://backend:8000`.
 
 Migrations run once in the `migrate` service before the web and worker start.
-The initial setup currently hits a pre-existing blocker: migration
-`registrations.0005_registration_token_match` opens its own hard-coded,
-unauthenticated `mongodb://localhost:27017/` PyMongo connection and drops a
-collection. Inside the container `localhost` is the migrate container, and
-the Mongo service requires authentication. I have not changed that migration
-because the requested code-change boundary excludes migration changes. The
-stack will not complete a clean first migration until that migration is made
-configuration-aware and its collection-drop behavior is reviewed. It cannot
-be repaired by changing Compose settings alone.
+Migration `registrations.0005_registration_token_match` uses the configured
+MongoDB URI to remove a stale `registrations_match` collection left by earlier
+failed migration attempts before recreating the `Match` collection. Review
+that collection's contents before applying this migration to a database with
+unapplied migrations.
 
 ### Production-style deployment
 
@@ -252,28 +248,18 @@ docker compose -f frontend/compose.yml up --build -d
   `VITE_*` variables are baked into production assets.
 - **Compose reports a missing network:** run `scripts/create-networks.ps1`
   (PowerShell) or `sh scripts/create-networks.sh` (bash).
-- **A clean database migration fails:** see the hard-coded `0005` migration
-  limitation in the development section above.
+- **A migration fails to reach MongoDB:** check `MONGODB_URI`, the Mongo app
+  user's permissions, and Mongo's health status before retrying.
 
-### Inspection notes and code changes
+### Operational notes
 
 - MongoDB access is through `django-mongodb-backend` 6.1.0 and PyMongo 4.18.1;
   dependencies are not fully pinned in the existing requirements file. The
-  frontend uses npm with `package-lock.json`, `npm run build`, and
-  `BrowserRouter`.
-- The allowed code changes outside Docker files are configuration-only:
-  Django settings now read Mongo URI/database, allowed hosts, CORS/CSRF origins,
-  and Celery eager-mode from environment; Docker can use Redis DB 2 for a
-  shared cache; static root and WhiteNoise are set;
-  `/healthz/` was added; and Vite binds to all interfaces and supports the
-  dev-only polling environment variable. `gunicorn==23.0.0` and
-  `whitenoise==6.9.0` were added to requirements.
+  frontend uses npm with `package-lock.json` and `BrowserRouter`.
 - Existing candidate-photo uploads write private files, but production has no
   authorized file-serving endpoint. Docker persists these files and does not
   expose them through Nginx; `/media/` returns 404 until a protected delivery
   route is added.
 - Matching and verification currently use Django's transaction API, which the
-  Mongo backend documents as a no-op. Existing `UniqueConstraint` is over
-  regular fields, not an expression. No business logic or ORM code was changed.
-- Existing local working-tree edits were preserved. No existing Docker files
-  were present to overwrite.
+  Mongo backend treats as a no-op; do not assume those operations have SQL
+  transaction semantics.

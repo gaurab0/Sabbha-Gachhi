@@ -9,8 +9,7 @@ import type { MatchProposalResponse } from "../api/registration";
  * MatchProposalScreen
  * Component 3 of the Sabha Gachhi matrimonial-registration site.
  * Reached from the Status Page's "View & respond" action.
- * Frontend only — responses are mocked locally; wire real API
- * calls where marked.
+ * Loads proposal details and records family responses through the API.
  */
 
 interface MatchProposalScreenProps {
@@ -28,33 +27,50 @@ export default function MatchProposalScreen({
   const [loading, setLoading] = useState(true);
   const [confirmingDecline, setConfirmingDecline] = useState(false);
   const [working, setWorking] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [actionError, setActionError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
+    let ignore = false;
     fetchMatchProposal(matchId)
-      .then(setProposal)
-      .catch((err) => console.error("Failed to load proposal:", err))
-      .finally(() => setLoading(false));
-  }, [matchId]);
+      .then((data) => {
+        if (!ignore) setProposal(data);
+      })
+      .catch(() => {
+        if (!ignore) setLoadError(true);
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [matchId, loadAttempt]);
 
   const handleAccept = async () => {
+    setActionError(false);
     setWorking(true);
     try {
       const updated = await respondToMatchProposal(matchId, "accept");
       setProposal(updated);
     } catch (err) {
       console.error("Accept failed:", err);
+      setActionError(true);
     } finally {
       setWorking(false);
     }
   };
 
   const handleDeclineConfirmed = async () => {
+    setActionError(false);
     setWorking(true);
     try {
       const updated = await respondToMatchProposal(matchId, "decline");
       setProposal(updated);
     } catch (err) {
       console.error("Decline failed:", err);
+      setActionError(true);
     } finally {
       setWorking(false);
       setConfirmingDecline(false);
@@ -78,11 +94,27 @@ export default function MatchProposalScreen({
         <style>{STYLES}</style>
         <main className="mh-proposal-card">
           <p className="mh-kicker" data-accent="sindoor">Proposed match</p>
-          <h1 className="mh-title">This proposal couldn't be found.</h1>
+          <h1 className="mh-title">
+            {loadError ? "This proposal couldn't be loaded." : "This proposal couldn't be found."}
+          </h1>
           <p className="mh-help mh-help-muted">
-            The link may have been mistyped or is no longer active. Please
-            check with your panjikar.
+            {loadError
+              ? "Check your connection and try again."
+              : "The link may have been mistyped or is no longer active. Please check with your panjikar."}
           </p>
+          {loadError && (
+            <button
+              type="button"
+              className="mh-btn mh-btn-primary"
+              onClick={() => {
+                setLoading(true);
+                setLoadError(false);
+                setLoadAttempt((attempt) => attempt + 1);
+              }}
+            >
+              Try again
+            </button>
+          )}
         </main>
       </div>
     );
@@ -127,6 +159,12 @@ export default function MatchProposalScreen({
           <p className="mh-kicker" data-accent="sindoor">Where this stands</p>
           <StateBanner state={state} />
         </section>
+
+        {actionError && (
+          <p className="mh-help mh-error" role="alert">
+            We couldn't record your response. Please check your connection and try again.
+          </p>
+        )}
 
         {state === "waiting_you" && !confirmingDecline && (
           <section className="mh-block mh-actions-block">
@@ -368,6 +406,7 @@ const STYLES = `
   margin: 0 0 12px;
 }
 .mh-help-muted { color: var(--ink); opacity: 0.6; margin-bottom: 14px; }
+.mh-error { color: #8f1d2c; }
 
 .mh-photo-introduction {
   margin: 0 0 18px;

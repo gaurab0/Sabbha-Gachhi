@@ -9,11 +9,7 @@ import { ApiError } from '../api/client'
 import MatchDetailsModal from './MatchDetailsModal'
 import ConfirmWithdrawDialog from './ConfirmWithdrawDialog'
 
-interface StatusPageProps {
-  onReportConcern?: () => void
-}
-
-export default function StatusPage({ onReportConcern }: StatusPageProps) {
+export default function StatusPage() {
   const [status, setStatus] = useState<RegistrationStatusResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -293,13 +289,12 @@ export default function StatusPage({ onReportConcern }: StatusPageProps) {
       </div>
 
       <div className="pt-4 text-center">
-        <button
-          type="button"
+        <Link
+          to={status.reference ? `/concern?ref=${encodeURIComponent(status.reference)}` : "/concern"}
           className="text-text/60 text-sm underline"
-          onClick={() => onReportConcern?.()}
         >
           Something not right? Report a concern, privately.
-        </button>
+        </Link>
       </div>
     </>
   )

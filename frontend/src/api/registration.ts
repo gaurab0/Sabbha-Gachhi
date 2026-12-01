@@ -69,10 +69,10 @@ export interface MatchProposalResponse {
 }
 
 export interface ConcernReportPayload {
-  registration_reference_text?: string;
+  registration_reference_text: string;
   topic: string;
   description: string;
-  contactBack: string;
+  contact_back: string;
 }
 
 export interface MatchContactResponse {
@@ -148,10 +148,9 @@ export interface StatusCheckResponse {
 }
 
 export function submitConcernReport(payload: ConcernReportPayload) {
-  const { registration_reference_text: _registration_reference_text, ...rest } = payload;
   return apiRequest<{ received: boolean }>("/concern-reports/", {
     method: "POST",
-    body: JSON.stringify(rest),
+    body: JSON.stringify(payload),
   });
 }
 

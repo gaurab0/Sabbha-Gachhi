@@ -6,8 +6,9 @@ export function ProposalRoute() {
   const { matchId } = useParams<{ matchId: string }>();
   return (
     <MatchProposalScreen
+      key={matchId ?? ""}
       matchId={matchId ?? ""}
-      onBackToStatus={() => navigate(-1)}
+      onBackToStatus={() => navigate("/status")}
     />
   );
 }

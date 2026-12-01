@@ -39,6 +39,9 @@ class RegistrationCreateSerializer(serializers.ModelSerializer):
     """
     paternal_line = LineageEntrySerializer(many=True, required=False)
     maternal_line = LineageEntrySerializer(many=True, required=False)
+    gotra = serializers.CharField(
+        max_length=150, required=True, allow_blank=False, trim_whitespace=True
+    )
     preferred_age_min = serializers.IntegerField(
         required=False, allow_null=True, min_value=MIN_AGE, max_value=2_147_483_647
     )

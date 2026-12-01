@@ -15,13 +15,14 @@ import tempfile
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 from unittest import skip
 from unittest.mock import patch, MagicMock
 from django.contrib.auth import get_user_model
 from django.contrib import admin
 from rest_framework.test import APIClient
+from rest_framework.exceptions import ValidationError
 
 from registrations.models import (
     Registration,
@@ -29,7 +30,11 @@ from registrations.models import (
     MatchAttemptLog,
     MatchProposal,
 )
-from registrations.serializers import RegistrationStatusSerializer
+from registrations.serializers import (
+    ConcernReportSerializer,
+    RegistrationCreateSerializer,
+    RegistrationStatusSerializer,
+)
 from registrations.matching_engine import (
     run_matching_engine,
     _age_years,
@@ -37,6 +42,30 @@ from registrations.matching_engine import (
 from registrations.matching_engine import create_automated_proposal
 from registrations.matching import find_matches_for, create_automated_proposal as create_auto_proposal_matching
 from registrations.sapinda import check_sapinda_conflict
+
+
+class ConcernReportSerializerTests(SimpleTestCase):
+    def test_frontend_concern_fields_match_backend_payload(self):
+        serializer = ConcernReportSerializer(data={
+            "registration_reference_text": "SG-482913",
+            "topic": "unwanted_contact",
+            "description": "Please contact us privately.",
+            "contact_back": "family@example.com",
+        })
+
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        self.assertEqual(
+            serializer.validated_data["registration_reference_text"], "SG-482913"
+        )
+        self.assertEqual(serializer.validated_data["contact_back"], "family@example.com")
+
+    def test_gotra_is_required_and_trimmed(self):
+        gotra = RegistrationCreateSerializer().fields["gotra"]
+        for blank_value in ("", "   "):
+            with self.subTest(value=blank_value):
+                with self.assertRaises(ValidationError):
+                    gotra.run_validation(blank_value)
+        self.assertEqual(gotra.run_validation(" Kashyapa "), "Kashyapa")
 
 
 class RegistrationApprovalAndTaskSafetyTests(TestCase):
@@ -1460,6 +1489,12 @@ class TestRegistrationPhotoPersistence(TestCase):
         user, response = self._post(candidate_photo='')
         self.assertEqual(response.status_code, 201)
         self.assertEqual(Registration.objects.get(owner=user).candidate_photo, '')
+
+    def test_registration_requires_nonblank_gotra(self):
+        for gotra in ('', '   '):
+            with self.subTest(gotra=gotra):
+                _, response = self._post(gotra=gotra)
+                self.assertEqual(response.status_code, 400)
 
     def test_unsafe_photo_scheme_is_rejected(self):
         _, response = self._post(candidate_photo='javascript:alert(1)')
