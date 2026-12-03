@@ -4,6 +4,35 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#7a1f2e" />
+    <meta name="color-scheme" content="light" />
+    <!-- Fonts are self-hosted (public/fonts) and declared in src/fonts.css.
+         Preload only the two files the first screen needs; Devanagari subsets
+         load when a Hindi or Maithili page asks for them. -->
+    <link
+      rel="preload"
+      href="/fonts/newsreader-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/plus-jakarta-sans-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <!-- The hero photograph is the LCP element; start it before React boots.
+         Keep the srcset/sizes in sync with Hero.tsx. -->
+    <link
+      rel="preload"
+      as="image"
+      href="/images/hero-mandap-portrait-546w.webp"
+      imagesrcset="/images/hero-mandap-portrait-320w.webp 320w, /images/hero-mandap-portrait-480w.webp 480w, /images/hero-mandap-portrait-546w.webp 546w"
+      imagesizes="(max-width: 768px) 100vw, (max-width: 1200px) 46vw, 540px"
+      fetchpriority="high"
+    />
     <!-- Verification tokens travel in /verify-email?token=... and are POSTed,
          never followed as GETs; no-referrer keeps them out of Referer headers. -->
     <meta name="referrer" content="no-referrer" />

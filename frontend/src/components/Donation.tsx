@@ -1,5 +1,5 @@
-import { PhotoFrame } from "./PhotoFrame";
-import { PHOTOS, photoSrc, photoSrcSet } from "../lib/photos";
+import { useState } from "react";
+import { PageHero } from "./PageHero";
 
 const supportPoints = [
   {
@@ -22,81 +22,81 @@ const supportPoints = [
 const contributionOptions = ["₹500", "₹1,000", "₹2,500", "₹5,000"];
 
 export default function SupportPage() {
+  const [amount, setAmount] = useState("");
+  const [customAmount, setCustomAmount] = useState("");
+  const [notice, setNotice] = useState(false);
+  const chosen = customAmount.trim()
+    ? `₹${customAmount.trim().replace(/^₹/, "")}`
+    : amount;
+
   return (
     <main>
-      <section className="container py-16">
-        <p className="text-caption text-text/60 tracking-wider mb-4">Support Sabha Gachhi</p>
-        <h1 className="text-heading sm:text-display text-primary leading-tight mb-6">
-          Help keep this work free for families.
-        </h1>
-        <p className="text-body max-w-[620px] leading-relaxed">
-          Sabha Gachhi exists to support families seeking guidance through
-          the panji tradition. Contributions help sustain the people and
-          work behind that service, without turning it into a commercial
-          platform.
-        </p>
-      </section>
+      <PageHero
+        eyebrow="Support Sabha Gachhi"
+        title="Help keep this work free for families."
+        lead="Sabha Gachhi exists to support families seeking guidance through the panji tradition. Contributions help sustain the people and work behind that service, without turning it into a commercial platform."
+        photo="havan"
+        caption="Care passed on — the work behind every record."
+        priority
+        actions={
+          <a href="#contribute" className="btn-primary">
+            Make a contribution
+          </a>
+        }
+      />
 
-      <section className="border-t border-border py-16">
-        <div className="container">
-          <p className="text-caption text-text/60 tracking-wider mb-4">Why support matters</p>
-          <h2 className="text-heading text-primary leading-tight mb-6">
-            Quiet work keeps a tradition alive
-          </h2>
-          <div className="max-w-[620px] text-body leading-relaxed">
+      <section className="border-t border-border">
+        <div className="column page-section">
+          <div className="section-header">
+            <p className="eyebrow eyebrow--left">Why support matters</p>
+            <h2 className="text-section m-0 leading-tight">
+              Quiet work keeps a tradition alive
+            </h2>
+          </div>
+          <div className="max-w-[42rem] space-y-5 text-body leading-relaxed text-text/80">
             <p>
               Behind every registration and lineage review is careful human
               work. Panjikars preserve family records, review genealogical
               information, and help families understand what has been
               recorded across generations.
             </p>
-            <p className="mt-5">
+            <p>
               Donations help cover the ordinary costs of this work and allow
               families to use Sabha Gachhi without registration fees or
               commercial matchmaking charges.
             </p>
-            <p className="mt-5">
+            <p>
               There is no campaign target here. If you wish to contribute,
               you may give what is comfortable for your family.
             </p>
           </div>
-          <div className="quote-block mt-10 max-w-[620px]">
+          <div className="quote-block mt-10 max-w-[42rem]">
             <p className="text-heading text-primary mb-3">
               “A tradition survives when its knowledge is cared for and passed
               on.”
             </p>
-            <p className="text-body leading-relaxed">
+            <p className="text-body leading-relaxed text-text/80">
               Your support helps make that care possible.
             </p>
-          </div>
-          <div className="mt-10 max-w-[620px]">
-            <PhotoFrame
-              src={photoSrc(PHOTOS.havan)}
-              srcSet={photoSrcSet(PHOTOS.havan)}
-              alt={PHOTOS.havan.alt}
-              width={PHOTOS.havan.width}
-              height={PHOTOS.havan.height}
-              aspectRatio="4/3"
-              sizes="(max-width: 768px) 100vw, 620px"
-              caption="Care passed on — the work behind every record."
-            />
           </div>
         </div>
       </section>
 
-      <section className="border-t border-border py-16">
-        <div className="container">
-          <p className="text-caption text-text/60 tracking-wider mb-4">Where it goes</p>
-          <h2 className="text-heading text-primary mb-8">
-            Supporting the people behind the work
-          </h2>
-          <ol className="flex flex-col gap-7">
+      <section className="border-t border-border">
+        <div className="column page-section">
+          <div className="section-header">
+            <p className="eyebrow eyebrow--left">Where it goes</p>
+            <h2 className="text-section m-0">Supporting the people behind the work</h2>
+          </div>
+          <ol className="m-0 flex list-none flex-col gap-7 p-0">
             {supportPoints.map((point, i) => (
-              <li key={point.title} className="flex gap-5 items-start">
+              <li key={point.title} className="flex items-start gap-5">
                 <span className="step-number">{i + 1}</span>
                 <div>
-                  <h3 className="text-body font-semibold mb-1">{point.title}</h3>
-                  <p className="text-body leading-relaxed">{point.description}</p>
+                  <h3 className="mb-1 text-subheading font-semibold">{point.title}</h3>
+                  <p className="text-body leading-relaxed text-text/80">
+                    {point.description}
+                  </p>
                 </div>
               </li>
             ))}
@@ -104,21 +104,33 @@ export default function SupportPage() {
         </div>
       </section>
 
-      <section className="border-t border-border py-16">
-        <div className="container">
-          <div className="card max-w-[620px]">
-            <p className="text-caption text-text/60 tracking-wider mb-4">Make a contribution</p>
-            <h2 className="text-heading text-primary mb-4">Give what feels appropriate</h2>
-            <p className="text-body leading-relaxed mb-8">
+      <section id="contribute" className="border-t border-border">
+        <div className="column page-section">
+          <div className="card max-w-[42rem]">
+            <p className="eyebrow eyebrow--left">Make a contribution</p>
+            <h2 className="text-section m-0 mb-4">Give what feels appropriate</h2>
+            <p className="mb-8 text-body leading-relaxed text-text/80">
               This is a simple demonstration of the donation interface.
               Payment processing is intentionally not connected in this
               frontend-only implementation.
             </p>
             <p className="label">Suggested contribution</p>
-            <div className="flex flex-wrap gap-3 mb-6">
-              {contributionOptions.map((amount) => (
-                <button key={amount} type="button" className="btn-outline">
-                  {amount}
+            <div
+              className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4"
+              role="group"
+              aria-label="Suggested contribution">
+              {contributionOptions.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  className="btn-outline w-full"
+                  aria-pressed={amount === option}
+                  onClick={() => {
+                    setAmount(option);
+                    setCustomAmount("");
+                    setNotice(false);
+                  }}>
+                  {option}
                 </button>
               ))}
             </div>
@@ -129,13 +141,34 @@ export default function SupportPage() {
               <input
                 id="customAmount"
                 type="number"
-                placeholder="Amount"
+                min="1"
+                inputMode="numeric"
+                placeholder="Amount in rupees"
                 className="input"
+                value={customAmount}
+                onChange={(event) => {
+                  setCustomAmount(event.target.value);
+                  setAmount("");
+                  setNotice(false);
+                }}
               />
             </div>
-            <button type="button" className="btn-primary">
-              Continue with contribution
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={!chosen}
+              onClick={() => setNotice(true)}>
+              {chosen ? `Continue with ${chosen}` : "Choose an amount to continue"}
             </button>
+            {notice && (
+              <div className="alert alert--info mt-6" role="status">
+                <p className="m-0 text-body leading-relaxed text-text/80">
+                  Nothing has been charged: online contributions are not
+                  connected in this preview. The chosen amount is not stored or
+                  sent anywhere.
+                </p>
+              </div>
+            )}
             <p className="field-hint mt-4">
               No payment is processed in this frontend demonstration.
             </p>
@@ -143,9 +176,9 @@ export default function SupportPage() {
         </div>
       </section>
 
-      <section className="border-t border-border py-16">
-        <div className="container">
-          <h2 className="text-heading text-primary leading-tight max-w-[620px]">
+      <section className="border-t border-border">
+        <div className="column page-section">
+          <h2 className="text-section m-0 max-w-[42rem] leading-tight">
             Thank you for helping this remain a service to families, rather
             than a business built around them.
           </h2>

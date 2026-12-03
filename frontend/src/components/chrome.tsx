@@ -1,20 +1,15 @@
-import { useState } from "react";
-import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { ListIcon, XIcon } from "@phosphor-icons/react";
 import { useAuth } from "../context/useAuth";
 
 export function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const closeMenu = () => setMenuOpen(false);
   const { isAuthenticated, logout } = useAuth();
 
   return (
-    <header className="bg-bg border-b border-b-border shadow-xs sticky top-0 z-40 backdrop-blur-xs bg-bg/95">
-      <div className="container container--wide flex items-center justify-between gap-4 py-3">
+    <header className="bg-bg border-b border-border sticky top-0 z-40">
+      <div className="column column--wide flex items-center justify-between gap-4 py-3">
         <Link
           to="/"
-          className="font-serif whitespace-nowrap text-[1.25rem] font-medium tracking-[-0.01em] text-primary no-underline hover:text-primary-hover shrink-0">
+          className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap font-serif text-[1.25rem] font-medium tracking-[-0.01em] text-primary no-underline hover:text-primary-hover">
           <em>Sabha Gachhi</em>
         </Link>
         <nav
@@ -29,142 +24,158 @@ export function Navbar() {
           <NavLink to="/support" className="nav-link">
             Support
           </NavLink>
-          <NavLink to="/status-check" className="nav-link">
-            Check Status
-          </NavLink>
+          {isAuthenticated ? (
+            <NavLink to="/status" className="nav-link">
+              My family
+            </NavLink>
+          ) : (
+            <NavLink to="/status-check" className="nav-link">
+              Status
+            </NavLink>
+          )}
           <div className="flex items-center gap-2.5 ml-1 shrink-0">
             {isAuthenticated ? (
               <button
                 type="button"
-                className="btn-outline min-h-[2.25rem] whitespace-nowrap px-4 py-1.5 text-xs tracking-wide"
+                className="btn-outline min-h-[2.75rem] whitespace-nowrap px-4 py-1.5 text-xs tracking-wide"
                 onClick={logout}>
-                Sign Out
+                Sign out
               </button>
             ) : (
               <>
                 <Link
                   to="/login"
-                  className="btn-outline min-h-[2.25rem] whitespace-nowrap px-4 py-1.5 text-xs tracking-wide">
-                  Log In
+                  className="btn-outline min-h-[2.75rem] whitespace-nowrap px-4 py-1.5 text-xs tracking-wide">
+                  Log in
                 </Link>
                 <Link
-                  to="/register"
-                  className="btn-primary min-h-[2.25rem] whitespace-nowrap px-4 py-1.5 text-xs tracking-wide">
-                  Request Invite
+                  to="/request-invite"
+                  className="btn-primary min-h-[2.75rem] whitespace-nowrap px-4 py-1.5 text-xs tracking-wide">
+                  Request an invitation
                 </Link>
               </>
             )}
           </div>
         </nav>
-        <button
-          type="button"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          className="inline-flex cursor-pointer items-center justify-center rounded-md border border-border p-2 text-text md:hidden">
-          {menuOpen ? <XIcon size={20} /> : <ListIcon size={20} />}
-        </button>
+
+        {/* Phones navigate from the bottom bar; the header keeps the one
+            action that matters for conversion (or the account shortcut). */}
+        <div className="flex items-center gap-2 md:hidden">
+          {isAuthenticated ? (
+            <Link
+              to="/status"
+              className="btn-outline min-h-[2.75rem] whitespace-nowrap px-3.5 py-1.5 text-xs tracking-wide">
+              My family
+            </Link>
+          ) : (
+            <Link
+              to="/request-invite"
+              className="btn-primary min-h-[2.75rem] whitespace-nowrap px-3.5 py-1.5 text-xs tracking-wide">
+              Request an invitation
+            </Link>
+          )}
+        </div>
       </div>
-      {menuOpen && (
-        <nav
-          id="mobile-menu"
-          aria-label="Mobile navigation"
-          className="border-t border-border shadow-xs font-sans md:hidden bg-bg">
-          <div className="container container--wide flex flex-col gap-1 py-3">
-            <NavLink to="/about" onClick={closeMenu} className="nav-link py-2 text-base">
-              About
-            </NavLink>
-            <NavLink to="/mela" onClick={closeMenu} className="nav-link py-2 text-base">
-              Mela
-            </NavLink>
-            <NavLink to="/support" onClick={closeMenu} className="nav-link py-2 text-base">
-              Support
-            </NavLink>
-            <NavLink to="/status-check" onClick={closeMenu} className="nav-link py-2 text-base">
-              Check Status
-            </NavLink>
-            <div className="mt-3 flex flex-col gap-2 border-t border-border/60 pt-3 pb-1">
-              {isAuthenticated ? (
-                <button
-                  type="button"
-                  className="btn-outline min-h-[2.5rem] w-full px-4 py-2 text-sm justify-center"
-                  onClick={() => {
-                    logout();
-                    closeMenu();
-                  }}>
-                  Sign Out
-                </button>
-              ) : (
-                <>
-                  <Link
-                    to="/login"
-                    onClick={closeMenu}
-                    className="btn-outline min-h-[2.5rem] w-full px-4 py-2 text-sm justify-center">
-                    Log In
-                  </Link>
-                  <Link
-                    to="/register"
-                    onClick={closeMenu}
-                    className="btn-primary min-h-[2.5rem] w-full px-4 py-2 text-sm justify-center">
-                    Request Invite
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-        </nav>
-      )}
     </header>
   );
 }
 
-export function Footer() {
-  const { isStaff } = useAuth();
+const CURRENT_YEAR = new Date().getFullYear();
+
+const footerLinks = [
+  { to: "/request-invite", label: "Request an invitation" },
+  { to: "/about", label: "Our mission" },
+  { to: "/mela", label: "Saurath Mela" },
+  { to: "/support", label: "Support the Sabha" },
+  { to: "/status-check", label: "Registration status" },
+];
+
+const traditionLinks = [
+  { to: "/#tradition", label: "The panji" },
+  { to: "/#how-it-works", label: "Our method" },
+  { to: "/#faq", label: "Questions families ask" },
+  { to: "/#privacy", label: "Privacy" },
+  { to: "/concern", label: "Report a concern" },
+];
+
+export function Footer({ withTabBar = false }: { withTabBar?: boolean }) {
+  const { isStaff, isAuthenticated, logout } = useAuth();
+
   return (
-    <footer className="border-t border-t-border py-8">
-      <div className="container flex max-w-255 flex-wrap items-center justify-center gap-x-8 gap-y-3 text-center max-md:flex-col max-md:gap-4 md:justify-between md:text-left">
-        <p className="m-0 font-sans text-[0.83rem] text-text/50">
-          Sabha Gachhi &middot; Saurath Panji Tradition &middot; Non-Profit
-          Community Trust
-        </p>
-        <nav
-          aria-label="Footer navigation"
-          className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-sans">
-          <Link to="/about" className="nav-link">
-            About
+    <footer
+      className={`border-t border-border${withTabBar ? " footer--tabs" : ""}`}>
+      <div className="column column--wide grid grid-cols-2 gap-x-6 gap-y-8 py-9 md:grid-cols-[1.5fr_1fr_1fr] md:gap-16 md:py-14">
+        <div className="col-span-2 md:col-span-1">
+          <Link
+            to="/"
+            className="inline-flex min-h-11 items-center font-serif text-[1.25rem] font-medium tracking-[-0.01em] text-primary no-underline hover:text-primary-hover">
+            <em>Sabha Gachhi</em>
           </Link>
-          <Link to="/mela" className="nav-link">
-            Saurath Mela
-          </Link>
-          <Link to="/support" className="nav-link">
-            Support
-          </Link>
-          <Link to="/status-check" className="nav-link">
-            Check Status
-          </Link>
-          {isStaff && (
-            <Link key="panjikar" to="/panjikar" className="nav-link">
-              Panjikar sign-in
-            </Link>
-          )}
+          <p className="m-0 mt-2.5 max-w-[34ch] font-sans text-[0.83rem] leading-relaxed text-text/70">
+            A private, non-profit continuation of the Saurath Sabha Gachhi panji
+            tradition. No fees, no public profiles, no data sale.
+          </p>
+          <p className="m-0 mt-3 font-sans text-eyebrow font-semibold uppercase tracking-[0.14em] text-text/70">
+            Dowry-free &middot; Genealogy-verified
+          </p>
+        </div>
+
+        <nav aria-label="Explore" className="font-sans">
+          <p className="m-0 mb-2 text-eyebrow font-semibold uppercase tracking-[0.14em] text-text/70 md:mb-3">
+            Explore
+          </p>
+          <ul className="m-0 flex list-none flex-col gap-0 p-0 md:gap-2.5">
+            {footerLinks.map((link) => (
+              <li key={link.to}>
+                <Link to={link.to} className="nav-link inline-flex">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Tradition and records" className="font-sans">
+          <p className="m-0 mb-2 text-eyebrow font-semibold uppercase tracking-[0.14em] text-text/70 md:mb-3">
+            Tradition
+          </p>
+          <ul className="m-0 flex list-none flex-col gap-0 p-0 md:gap-2.5">
+            {traditionLinks.map((link) => (
+              <li key={link.to}>
+                <Link to={link.to} className="nav-link inline-flex">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+            {isStaff && (
+              <li>
+                <Link to="/panjikar" className="nav-link inline-flex">
+                  Panjikar sign-in
+                </Link>
+              </li>
+            )}
+            {isAuthenticated && (
+              <li className="md:hidden">
+                <button
+                  type="button"
+                  className="nav-link inline-flex cursor-pointer items-center border-0 bg-transparent font-sans"
+                  onClick={logout}>
+                  Sign out
+                </button>
+              </li>
+            )}
+          </ul>
         </nav>
       </div>
-    </footer>
-  );
-}
 
-export function Page({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <main className="container py-12">
-      <h1 className="text-heading mb-6">{title}</h1>
-      {children}
-    </main>
+      <div className="border-t border-border">
+        <div className="column column--wide flex flex-wrap items-center justify-between gap-2 py-3.5 font-sans text-[0.78rem] text-text/70 md:py-4">
+          <p className="m-0">
+            &copy; {CURRENT_YEAR} Sabha Gachhi &middot; Non-profit community trust
+          </p>
+          <p className="m-0">Saurath, Madhubani &middot; Bihar</p>
+        </div>
+      </div>
+    </footer>
   );
 }

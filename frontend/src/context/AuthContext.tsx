@@ -11,6 +11,7 @@ import {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(() => !!getAccessToken());
   const [isStaff, setIsStaff] = useState(false);
+  const [staffResolved, setStaffResolved] = useState(() => !getAccessToken());
   const [emailVerified, setEmailVerified] = useState<boolean | null>(null);
   const [phoneVerified, setPhoneVerifiedState] = useState<boolean | null>(null);
   const [phoneVerificationRequired, setPhoneVerificationRequired] = useState<boolean | null>(null);
@@ -21,6 +22,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const token = getAccessToken();
     if (!token) {
       setEmailVerified(null);
+      setIsStaff(false);
+      setStaffResolved(true);
       return;
     }
     try {
@@ -30,9 +33,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setPhoneVerificationRequired(me.phone_verification_required);
       setIsStaff(me.is_staff);
     } catch {
+      // The token is present but unusable (expired or network failure). Drop
+      // the session instead of leaving guards waiting on a state that will
+      // never resolve.
+      clearTokens();
+      setAccessToken(null);
+      setIsAuthenticated(false);
+      setIsStaff(false);
       setEmailVerified(null);
       setPhoneVerifiedState(null);
       setPhoneVerificationRequired(null);
+    } finally {
+      setStaffResolved(true);
     }
   };
 
@@ -45,6 +57,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { access, is_staff, email_verified, phone_verified } = await apiLogin(email, password);
     setAccessToken(access);
     setIsStaff(is_staff);
+    setStaffResolved(true);
     setEmailVerified(email_verified);
     setPhoneVerifiedState(phone_verified);
     setIsAuthenticated(true);
@@ -55,6 +68,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { access, is_staff, email_verified, phone_verified } = await apiSignup(email, password);
     setAccessToken(access);
     setIsStaff(is_staff);
+    setStaffResolved(true);
     setEmailVerified(email_verified);
     setPhoneVerifiedState(phone_verified);
     setIsAuthenticated(true);
@@ -68,6 +82,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     clearTokens();
     setAccessToken(null);
     setIsStaff(false);
+    setStaffResolved(true);
     setEmailVerified(null);
     setPhoneVerifiedState(null);
     setPhoneVerificationRequired(null);
@@ -79,6 +94,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         isAuthenticated,
         isStaff,
+        staffResolved,
         emailVerified,
         phoneVerified,
         phoneVerificationRequired,

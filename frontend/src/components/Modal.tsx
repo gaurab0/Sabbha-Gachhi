@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 
 interface ModalProps {
   /** id of the element labelling the dialog (usually the title). */
@@ -19,6 +20,11 @@ const FOCUSABLE =
 export default function Modal({ labelledBy, onClose, children }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const openerRef = useRef<Element | null>(null)
+  // Inline onClose changes identity each render; keep it current without re-running the focus trap.
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     openerRef.current = document.activeElement
@@ -34,7 +40,7 @@ export default function Modal({ labelledBy, onClose, children }: ModalProps) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
-        onClose()
+        onCloseRef.current()
         return
       }
       if (e.key !== 'Tab' || !panel) return
@@ -66,9 +72,9 @@ export default function Modal({ labelledBy, onClose, children }: ModalProps) {
         opener.focus()
       }
     }
-  }, [onClose])
+  }, [])
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 overflow-y-auto"
       role="presentation"
@@ -76,20 +82,25 @@ export default function Modal({ labelledBy, onClose, children }: ModalProps) {
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="fixed inset-0 bg-text/40" aria-hidden="true" />
-      <div className="relative min-h-full flex items-start sm:items-center justify-center p-4 sm:p-8">
+      <div className="modal-overlay pointer-events-none fixed inset-0 bg-text/40" aria-hidden="true" />
+      <div className="pointer-events-none relative flex min-h-full items-end justify-center sm:items-center sm:p-4">
         <div
           ref={panelRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby={labelledBy}
           tabIndex={-1}
-          className="relative w-full max-w-[560px] bg-bg border border-border px-5 py-6 sm:px-8 sm:py-8 outline-none"
+          className="modal-panel pointer-events-auto relative max-h-[92svh] w-full max-w-[560px] overflow-y-auto rounded-t-[var(--radius-card)] border border-b-0 border-border bg-bg px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] outline-none sm:max-h-[calc(100svh-2rem)] sm:rounded-[var(--radius-card)] sm:border-b sm:px-8 sm:py-8"
           onMouseDown={(e) => e.stopPropagation()}
         >
+          <div
+            aria-hidden="true"
+            className="mx-auto mb-4 h-1 w-10 rounded-full bg-border sm:hidden"
+          />
           {children}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

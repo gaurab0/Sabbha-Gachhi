@@ -1,5 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
+@import "./fonts.css";
 
 @theme {
   --color-primary: #7a1f2e;
@@ -8,22 +8,29 @@
   --color-accent: #5b7a3a;
   --color-text: #3b2a1e;
   --color-bg: #fdfbf8;
+  --color-surface: #f8f4ec;
   --color-border: #e7e1d8;
 
-  --font-serif: "Newsreader", "Georgia", "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader", "Noto Serif Devanagari", "Iowan Old Style", "Georgia", serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
 
-  --text-display: 2.25rem;
-  --text-heading: 1.5rem;
+  --text-display: clamp(2.1rem, 4.4vw, 3.2rem);
+  --text-section: clamp(1.75rem, 3.2vw, 2.5rem);
+  --text-heading: clamp(1.45rem, 2.2vw, 1.85rem);
+  --text-subheading: 1.15rem;
   --text-body: 1.0625rem;
   --text-caption: 0.875rem;
-  --space-page: clamp(3.5rem, 8vw, 6rem);
-  --radius-control: 6px;
-  --transition-ui: 160ms ease;
+  --text-eyebrow: 0.75rem;
 
-  /* Horizontal gutter applied to every container + full-bleed section so
-     left/right margins stay identical across all pages and breakpoints. */
+  --space-page: clamp(3rem, 6vw, 5.5rem);
+  --space-section: clamp(2rem, 4vw, 3rem);
   --space-inline: clamp(1.25rem, 4vw, 2rem);
+  --radius-control: 8px;
+  --radius-card: 14px;
+  --radius-media: 6px;
+  --radius-pill: 999px;
+  --transition-ui: 160ms ease;
+  --shadow-focus: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent);
 }
 
 @layer base {
@@ -35,6 +42,8 @@
 
   html {
     scroll-behavior: smooth;
+    /* Hash links land below the sticky header, not underneath it. */
+    scroll-padding-top: 5rem;
   }
 
   html,
@@ -49,8 +58,12 @@
     font-size: var(--text-body);
     color: var(--color-text);
     background: var(--color-bg);
-    line-height: 1.6;
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    caret-color: var(--color-primary);
+    accent-color: var(--color-primary);
+    scrollbar-color: color-mix(in srgb, var(--color-text) 28%, transparent) transparent;
   }
 
   button,
@@ -60,18 +73,11 @@
     font: inherit;
   }
 
-  button:focus-visible,
-  input:focus-visible,
-  select:focus-visible,
-  textarea:focus-visible {
-    outline: 2px solid var(--color-secondary);
-    outline-offset: 3px;
-  }
-
   a {
     color: var(--color-accent);
-    text-decoration: underline;
-    transition: color 0.15s ease;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    transition: color var(--transition-ui), text-decoration-color var(--transition-ui);
   }
 
   a:hover {
@@ -81,14 +87,25 @@
   h1,
   h2 {
     color: var(--color-primary);
+    font-family: var(--font-serif);
     font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: normal;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
 
-  h3 {
+  h3,
+  h4 {
     color: var(--color-text);
+    font-family: var(--font-sans);
     font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+    text-wrap: pretty;
   }
 
   :focus-visible {
@@ -96,14 +113,20 @@
     outline-offset: 2px;
   }
 
+  /* Step headings are focused programmatically so screen readers announce the
+     new screen. They are not interactive, so the display type keeps its clean
+     edge rather than drawing a control ring. */
+  [data-step-heading]:focus {
+    outline: none;
+  }
+
   ::selection {
-    background: var(--color-secondary);
+    background: color-mix(in srgb, var(--color-secondary) 45%, white);
     color: var(--color-text);
   }
 
   ::placeholder {
-    color: var(--color-text);
-    opacity: 0.45;
+    color: color-mix(in srgb, var(--color-text) 70%, transparent);
   }
 
   button,
@@ -120,26 +143,213 @@
      horizontally centered with identical gutters, regardless of
      viewport or route.
 
-     .container         readable column for text, forms, detail pages
-     .container--wide   workbench/dashboard column for tables + dense lists
-     .container--narrow single-purpose entry screens (lookup, auth)       */
-  .container {
+     Named `.column` rather than `.container` so it cannot collide with
+     Tailwind v4's built-in `container` utility (which was winning the
+     cascade and stretching every page to 1280px).
+
+     .column         readable column for text, forms, detail pages
+     .column--wide   workbench/dashboard column for tables + dense lists
+     .column--narrow single-purpose entry screens (lookup, auth)       */
+  .column {
     width: 100%;
     max-width: 800px;
     margin-inline: auto;
     padding-inline: var(--space-inline);
   }
 
-  .container--wide {
+  .column--wide {
     max-width: 1200px;
   }
 
-  .container--narrow {
-    max-width: 560px;
+  .column--narrow {
+    max-width: 620px;
+  }
+
+  .column--auth {
+    max-width: 580px;
   }
 
   .page-section {
     padding-block: var(--space-page);
+  }
+
+  /* The hero owns the first screen: less vertical air than a content section. */
+  .hero-section {
+    padding-block: clamp(1.5rem, 4vw, 3.25rem);
+  }
+
+  /* Square on wide screens, shallow letterbox on phones, so the portrait
+     never pushes the caption off the first screen. */
+  .hero-photo .photo-frame {
+    aspect-ratio: 1 / 1 !important;
+  }
+
+  @media (max-width: 767px) {
+    .hero-photo .photo-frame {
+      aspect-ratio: 4 / 3 !important;
+    }
+  }
+
+  .section-header {
+    margin-bottom: clamp(1.75rem, 3vw, 2.75rem);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-text) 70%, transparent);
+  }
+
+  .eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 2rem;
+    height: 1px;
+    background: var(--color-secondary);
+  }
+
+  .eyebrow::after {
+    content: "";
+    display: inline-block;
+    width: 2rem;
+    height: 1px;
+    background: var(--color-secondary);
+  }
+
+  .eyebrow--left {
+    justify-content: flex-start;
+  }
+
+  .eyebrow--left::after {
+    display: none;
+  }
+
+  .eyebrow--left::before {
+    width: 1.75rem;
+  }
+
+  /* Auth/flow shell */
+  .auth-shell {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    background: var(--color-bg);
+    /* The back link is positioned over the shell, so the top padding has to
+       clear it; otherwise the header mark and the link collide on phones. */
+    padding: calc(clamp(1.5rem, 4vw, 2.25rem) + 3.5rem) var(--space-inline)
+      clamp(4rem, 8vw, 6rem);
+  }
+
+  .auth-shell__header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 auto clamp(1.75rem, 4vw, 2.75rem);
+  }
+
+  .auth-shell__back {
+    position: absolute;
+    top: clamp(1.5rem, 4vw, 2.25rem);
+    left: var(--space-inline);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding-right: 0.5rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-caption);
+    color: color-mix(in srgb, var(--color-text) 72%, transparent);
+    text-decoration: none;
+  }
+
+  .auth-shell__back:hover {
+    color: var(--color-primary);
+  }
+
+  .auth-shell__mark {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--color-border) 90%, transparent);
+    color: var(--color-primary);
+    flex-shrink: 0;
+  }
+
+  .auth-shell__kicker {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-eyebrow);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+  }
+
+  .auth-shell__subtle {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-caption);
+    color: color-mix(in srgb, var(--color-text) 70%, transparent);
+  }
+
+  .auth-card {
+    width: 100%;
+    margin: 0 auto;
+    background: var(--color-bg);
+    border: 1px solid color-mix(in srgb, var(--color-border) 95%, transparent);
+    border-radius: var(--radius-card);
+    padding: clamp(1.75rem, 4vw, 2.75rem);
+  }
+
+  .auth-card__header {
+    margin-bottom: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .auth-card__title {
+    margin: 0 0 0.6rem;
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  }
+
+  .auth-card__lead {
+    margin: 0;
+    max-width: 46ch;
+    color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  }
+
+  .form-grid {
+    display: grid;
+    gap: clamp(1rem, 2vw, 1.4rem);
+  }
+
+  .form-grid--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .form-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    margin-top: clamp(1.5rem, 3vw, 2rem);
+    padding-top: clamp(1.25rem, 2.5vw, 1.75rem);
+    border-top: 1px solid color-mix(in srgb, var(--color-border) 95%, transparent);
   }
 
   /* Primary / filled button: bg darkens to primary-hover on hover */
@@ -147,12 +357,13 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 2.75rem;
+    gap: 0.4rem;
+    min-height: 2.9rem;
     background: var(--color-primary);
     color: var(--color-bg);
     border: none;
     border-radius: var(--radius-control);
-    padding: 0.75rem 1.5rem;
+    padding: 0.8rem 1.8rem;
     font-family: var(--font-sans);
     font-size: var(--text-body);
     font-weight: 600;
@@ -162,15 +373,16 @@
       background-color var(--transition-ui),
       transform var(--transition-ui),
       color var(--transition-ui),
-      opacity var(--transition-ui);
+      opacity var(--transition-ui),
+      box-shadow var(--transition-ui);
   }
 
-  .btn-primary:hover {
+  .btn-primary:hover:not(:disabled) {
     background: var(--color-primary-hover);
     color: var(--color-bg);
   }
 
-  .btn-primary:active {
+  .btn-primary:active:not(:disabled) {
     transform: translateY(1px);
   }
 
@@ -180,17 +392,53 @@
     transform: none;
   }
 
+  /* Inverse button for the maroon closing band: warm white on maroon,
+     returning to the surface tone on hover. */
+  .btn-light {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.9rem;
+    background: var(--color-bg);
+    color: var(--color-primary);
+    border: 1px solid var(--color-bg);
+    border-radius: var(--radius-control);
+    padding: 0.8rem 1.8rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition:
+      background-color var(--transition-ui),
+      border-color var(--transition-ui),
+      color var(--transition-ui),
+      transform var(--transition-ui);
+  }
+
+  .btn-light:hover {
+    background: var(--color-surface);
+    border-color: var(--color-surface);
+    color: var(--color-primary-hover);
+  }
+
+  .btn-light:active {
+    transform: translateY(1px);
+  }
+
   /* Secondary / outline button: fills with maroon + white text on hover */
   .btn-outline {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 2.5rem;
+    gap: 0.4rem;
+    min-height: 2.75rem;
     background: transparent;
     color: var(--color-primary);
-    border: 1px solid var(--color-primary);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 80%, transparent);
     border-radius: var(--radius-control);
-    padding: 0.5rem 1.125rem;
+    padding: 0.6rem 1.4rem;
     font-family: var(--font-sans);
     font-size: var(--text-caption);
     font-weight: 600;
@@ -200,15 +448,18 @@
       background-color var(--transition-ui),
       color var(--transition-ui),
       transform var(--transition-ui),
-      opacity var(--transition-ui);
+      opacity var(--transition-ui),
+      box-shadow var(--transition-ui);
   }
 
-  .btn-outline:hover {
+  .btn-outline:hover:not(:disabled),
+  .btn-outline[aria-pressed="true"] {
     background: var(--color-primary);
     color: var(--color-bg);
+    border-color: var(--color-primary);
   }
 
-  .btn-outline:active {
+  .btn-outline:active:not(:disabled) {
     transform: translateY(1px);
   }
 
@@ -218,13 +469,66 @@
     transform: none;
   }
 
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    background: transparent;
+    color: color-mix(in srgb, var(--color-text) 72%, transparent);
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    padding: 0.55rem 1.1rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-caption);
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition:
+      color var(--transition-ui),
+      background-color var(--transition-ui),
+      opacity var(--transition-ui);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-border) 28%, transparent);
+  }
+
+  .btn-ghost:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-subtle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    background: transparent;
+    color: color-mix(in srgb, var(--color-text) 72%, transparent);
+    border: none;
+    padding: 0.4rem 0.2rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-caption);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .btn-subtle:hover {
+    color: var(--color-primary);
+  }
+
   /* Nav link: text color moves to maroon on hover */
   .nav-link {
     position: relative;
+    font-family: var(--font-sans);
     font-size: var(--text-caption);
-    font-weight: 400;
-    color: var(--color-text);
-    opacity: 0.75;
+    font-weight: 500;
+    color: color-mix(in srgb, var(--color-text) 78%, transparent);
+    opacity: 0.9;
     text-decoration: none;
     padding: 0.45rem 0.15rem;
     white-space: nowrap;
@@ -250,7 +554,7 @@
     bottom: -2px;
     left: 0;
     right: 0;
-    height: 2px;
+    height: 1px;
     background-color: var(--color-primary);
     border-radius: 1px;
   }
@@ -259,6 +563,7 @@
   .text-link {
     color: var(--color-accent);
     text-decoration: underline;
+    text-underline-offset: 0.18em;
     transition: color 0.15s ease;
   }
 
@@ -270,45 +575,23 @@
     display: block;
     width: 100%;
     background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    padding: 1.5rem;
+    border: 1px solid color-mix(in srgb, var(--color-border) 95%, transparent);
+    border-radius: var(--radius-card);
+    padding: clamp(1.25rem, 3vw, 1.8rem);
     transition:
       border-color var(--transition-ui),
-      background-color var(--transition-ui),
-      transform var(--transition-ui);
-  }
-
-  /* Interactive card (used as a link/tile): signals hover with a stronger
-     border, a whisper of warmth, and a gentle lift. No shadow, per system. */
-  .card-link {
-    color: var(--color-text);
-    text-decoration: none;
-  }
-
-  .card-link:hover {
-    border-color: color-mix(
-      in srgb,
-      var(--color-primary) 45%,
-      var(--color-border)
-    );
-    background-color: #faf7f1;
-    transform: translateY(-1px);
-  }
-
-  .card-link:active {
-    transform: translateY(0);
+      background-color var(--transition-ui);
   }
 
   /* ── Forms ── */
 
   .label {
     display: block;
+    font-family: var(--font-sans);
     font-size: var(--text-caption);
-    font-weight: 400;
-    color: var(--color-text);
-    opacity: 0.75;
-    margin-bottom: 0.375rem;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--color-text) 86%, transparent);
+    margin-bottom: 0.5rem;
   }
 
   .input,
@@ -316,11 +599,11 @@
   .textarea {
     display: block;
     width: 100%;
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid color-mix(in srgb, var(--color-border) 95%, transparent);
     border-radius: var(--radius-control);
-    padding: 0.7rem 0.8rem;
-    font-family: inherit;
+    padding: 0.75rem 0.9rem;
+    font-family: var(--font-sans);
     font-size: var(--text-body);
     color: var(--color-text);
     transition:
@@ -329,13 +612,19 @@
       box-shadow var(--transition-ui);
   }
 
+  .input:hover,
+  .select:hover,
+  .textarea:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 28%, var(--color-border));
+  }
+
   .input:focus,
   .select:focus,
   .textarea:focus {
-    border-color: var(--color-primary);
-    background: #fffefa;
-    box-shadow: 0 0 0 3px
-      color-mix(in srgb, var(--color-primary) 12%, transparent);
+    border-color: color-mix(in srgb, var(--color-primary) 70%, transparent);
+    background: #fffdfa;
+    box-shadow: var(--shadow-focus);
+    outline: none;
   }
 
   .input:disabled,
@@ -349,24 +638,69 @@
   .textarea {
     min-height: 9rem;
     resize: vertical;
-    line-height: 1.6;
+    line-height: 1.7;
   }
 
   .field {
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.4rem;
   }
 
   .field-hint {
-    margin-top: 0.375rem;
+    margin-top: 0.45rem;
     font-size: var(--text-caption);
-    color: var(--color-text);
-    opacity: 0.55;
+    color: color-mix(in srgb, var(--color-text) 70%, transparent);
   }
 
   .field-error {
-    margin-top: 0.375rem;
+    margin-top: 0.45rem;
     font-size: var(--text-caption);
     color: var(--color-primary);
+  }
+
+  .choice-group {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .choice-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    width: 100%;
+    text-align: left;
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius-card);
+    border: 1px solid color-mix(in srgb, var(--color-border) 95%, transparent);
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--color-text);
+    cursor: pointer;
+    transition:
+      border-color var(--transition-ui),
+      background-color var(--transition-ui),
+      transform var(--transition-ui),
+      box-shadow var(--transition-ui);
+  }
+
+  .choice-option:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 38%, var(--color-border));
+  }
+
+  .choice-option.is-active {
+    border-color: color-mix(in srgb, var(--color-primary) 80%, transparent);
+    background: color-mix(in srgb, var(--color-surface) 80%, white);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 16%, transparent);
+  }
+
+  .choice-option__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .choice-option__title {
+    font-family: var(--font-sans);
+    font-weight: 600;
   }
 
   /* Neutral status badge — plain text in a hairline pill, no fill color.
@@ -375,13 +709,14 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+    font-family: var(--font-sans);
     font-size: var(--text-caption);
     line-height: 1;
-    font-weight: 400;
-    color: var(--color-text);
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
-    padding: 0.2rem 0.625rem;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--color-text) 78%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-border) 95%, transparent);
+    border-radius: var(--radius-pill);
+    padding: 0.25rem 0.8rem;
     white-space: nowrap;
   }
 
@@ -389,36 +724,43 @@
     width: 6px;
     height: 6px;
     border-radius: 9999px;
-    background: var(--color-border);
+    background: color-mix(in srgb, var(--color-text) 40%, transparent);
   }
 
   .badge--success {
-    border-color: color-mix(
-      in srgb,
-      var(--color-accent) 50%,
-      var(--color-border)
-    );
+    border-color: color-mix(in srgb, var(--color-accent) 46%, var(--color-border));
+    color: var(--color-accent);
   }
 
   .badge--success .badge__dot {
     background: var(--color-accent);
   }
 
-  /* Quiet text-only action (destructive-but-calm e.g. withdraw) */
+  .badge--warning {
+    border-color: color-mix(in srgb, var(--color-secondary) 56%, var(--color-border));
+    color: color-mix(in srgb, var(--color-text) 85%, transparent);
+  }
+
+  .badge--warning .badge__dot {
+    background: var(--color-secondary);
+  }
+
+  /* Text-only action with a comfortable standalone tap target. */
   .btn-quiet {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     background: none;
     border: none;
     padding: 0;
     font-family: var(--font-sans);
     font-size: var(--text-caption);
-    color: var(--color-text);
-    opacity: 0.7;
+    color: color-mix(in srgb, var(--color-text) 72%, transparent);
     text-decoration: underline;
+    text-underline-offset: 0.2em;
     cursor: pointer;
     transition:
-      color 0.15s ease,
-      opacity 0.15s ease;
+      color 0.15s ease;
   }
 
   .btn-quiet:hover {
@@ -428,60 +770,67 @@
 
   /* Plain tab row for the panjikar workbench */
   .tab {
-    display: inline-block;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
     background: none;
     border: none;
     border-bottom: 2px solid transparent;
     padding: 0.5rem 0.25rem;
     margin-right: 1.5rem;
-    font-family: inherit;
+    font-family: var(--font-sans);
     font-size: var(--text-body);
-    color: var(--color-text);
-    opacity: 0.7;
+    color: color-mix(in srgb, var(--color-text) 72%, transparent);
     cursor: pointer;
     transition:
       color 0.15s ease,
-      opacity 0.15s ease;
+      border-color 0.15s ease;
   }
 
   .tab:hover {
     color: var(--color-primary);
-    opacity: 1;
   }
 
-  .tab[aria-selected="true"] {
+  .tab[aria-selected="true"],
+  .tab[aria-current="page"] {
     color: var(--color-primary);
     border-bottom-color: var(--color-primary);
-    opacity: 1;
     font-weight: 600;
   }
 
   .table-wrap {
     width: 100%;
     overflow-x: auto;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-control);
+    border: 1px solid color-mix(in srgb, var(--color-border) 95%, transparent);
+    border-radius: var(--radius-card);
+    background: rgba(255, 255, 255, 0.9);
   }
 
   .data-table {
     width: 100%;
-    min-width: 36rem;
+    min-width: 38rem;
     border-collapse: collapse;
     text-align: left;
+    font-size: var(--text-body);
   }
 
   .data-table th,
   .data-table td {
-    padding: 0.8rem 1rem;
-    border-bottom: 1px solid var(--color-border);
+    padding: 0.9rem 1.2rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border) 95%, transparent);
     vertical-align: top;
   }
 
   .data-table th {
-    color: var(--color-text);
+    font-family: var(--font-sans);
+    color: color-mix(in srgb, var(--color-text) 78%, transparent);
     font-size: var(--text-caption);
     font-weight: 600;
-    background: color-mix(in srgb, var(--color-border) 22%, var(--color-bg));
+    background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
   .data-table tbody tr:last-child td {
@@ -493,7 +842,40 @@
   }
 
   .data-table tbody tr:hover {
-    background: #faf7f1;
+    background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  }
+
+  .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    border-radius: var(--radius-card);
+    border: 1px solid color-mix(in srgb, var(--color-border) 95%, transparent);
+    background: rgba(255, 255, 255, 0.9);
+    padding: clamp(1rem, 2vw, 1.4rem);
+  }
+
+  .alert--info {
+    border-color: color-mix(in srgb, var(--color-secondary) 42%, var(--color-border));
+  }
+
+  .alert--success {
+    border-color: color-mix(in srgb, var(--color-accent) 42%, var(--color-border));
+  }
+
+  .alert--subtle {
+    background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.8rem;
+    padding: clamp(2rem, 5vw, 3.5rem);
+    border-radius: var(--radius-card);
+    border: 1px dashed color-mix(in srgb, var(--color-border) 95%, transparent);
   }
 
   /* ── Shared content patterns ── */
@@ -505,8 +887,9 @@
     flex-shrink: 0;
     width: 2rem;
     height: 2rem;
-    border: 1px solid var(--color-primary);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 70%, transparent);
     border-radius: 9999px;
+    font-family: var(--font-sans);
     font-size: var(--text-caption);
     font-weight: 600;
     color: var(--color-primary);
@@ -515,8 +898,11 @@
 
   /* Quoted callout / highlight block (left accent rule + padded) */
   .quote-block {
+    position: relative;
     border-left: 2px solid var(--color-accent);
-    padding: 1.5rem 1.25rem 1.5rem 1.75rem;
+    padding: clamp(1.25rem, 3vw, 1.8rem) clamp(1rem, 3vw, 2rem);
+    background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+    border-radius: 0 var(--radius-card) var(--radius-card) 0;
   }
 
   /* Key-value row inside a card / detail view */
@@ -524,9 +910,19 @@
     display: flex;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.7rem 0;
-    border-bottom: 1px solid var(--color-border);
+    padding: 0.8rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border) 95%, transparent);
     font-size: var(--text-body);
+  }
+
+  /* Tabular figures are a browser default that belongs to no design system:
+     align them across ledgers, tables, badges and the editorial numerals. */
+  .badge,
+  .data-table,
+  .kv-row,
+  .step-number,
+  .ledger-num {
+    font-variant-numeric: lining-nums tabular-nums;
   }
 
   .kv-row:last-child {
@@ -534,14 +930,34 @@
   }
 
   .kv-row dt {
-    color: var(--color-text);
-    opacity: 0.7;
+    font-family: var(--font-sans);
+    color: color-mix(in srgb, var(--color-text) 70%, transparent);
   }
 
   .kv-row dd {
     margin: 0;
     font-weight: 600;
     color: var(--color-text);
+    text-align: right;
+  }
+
+  /* Flat loading placeholders. The pulse is opacity-only, so the surface
+     stays matte and the reduced-motion block at the end of this file keeps
+     it still. */
+  .skeleton {
+    background: color-mix(in srgb, var(--color-border) 78%, transparent);
+    border-radius: var(--radius-control);
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes skeleton-pulse {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
   }
 
   /* Inline loading spinner */
@@ -563,34 +979,550 @@
     }
   }
 
-  .mh-field input,
-  .mh-field textarea,
-  .mh-topic-chip,
-  .mh-btn {
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Keyboard-first shortcut past the shared header. Hidden until focused. */
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    transform: translateY(-200%);
+    background: var(--color-primary);
+    color: var(--color-bg);
     border-radius: var(--radius-control);
-  }
-
-  .mh-btn {
+    padding: 0.6rem 1rem;
     font-family: var(--font-sans);
+    font-size: var(--text-caption);
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform var(--transition-ui);
   }
 
-  .mh-field input:focus,
-  .mh-field textarea:focus {
-    outline: 0;
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px
-      color-mix(in srgb, var(--color-primary) 12%, transparent);
+  .skip-link:focus,
+  .skip-link:focus-visible {
+    transform: translateY(0);
+    color: var(--color-bg);
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 2px;
   }
 
-  .mh-btn,
-  .mh-topic-chip,
-  .mh-back-link {
-    transition:
-      background-color var(--transition-ui),
-      color var(--transition-ui),
-      border-color var(--transition-ui),
-      transform var(--transition-ui),
-      opacity var(--transition-ui);
+  /* Holds the routed page between the shared header and footer. */
+  .app-main {
+    flex: 1 0 auto;
+    width: 100%;
+  }
+
+  /* Native disclosure used by the landing FAQ. No script, keyboard and
+     screen-reader support come from <details>/<summary>. */
+  .faq-list {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .faq-item > summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.15rem 0;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    font-weight: 600;
+    color: var(--color-text);
+    transition: color var(--transition-ui);
+  }
+
+  .faq-item > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item > summary:hover {
+    color: var(--color-primary);
+  }
+
+  .faq-item > summary::after {
+    content: "+";
+    flex-shrink: 0;
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--color-primary);
+  }
+
+  .faq-item[open] > summary::after {
+    content: "\2013";
+  }
+
+  .faq-item[open] .faq-item__answer {
+    animation: rise 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .faq-item__answer {
+    max-width: 62ch;
+    padding: 0 0 1.3rem;
+    font-size: var(--text-body);
+    line-height: 1.7;
+    color: color-mix(in srgb, var(--color-text) 80%, transparent);
+  }
+
+  /* ── Registration flow frame ──
+     Phones use the compact progress bar. From 1024px the frame widens and a
+     standing rail names all seven steps, so the form is not stranded in the
+     middle of a desktop viewport. */
+  .flow-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+
+  .flow-shell__brand {
+    margin-bottom: 1.25rem;
+  }
+
+  .flow-body {
+    min-width: 0;
+  }
+
+  .flow-rail {
+    display: none;
+  }
+
+  .flow-rail__step {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    border-top: 1px solid var(--color-border);
+    padding-block: 0.55rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-caption);
+    line-height: 1.4;
+    color: color-mix(in srgb, var(--color-text) 55%, transparent);
+    transition: color var(--transition-ui);
+  }
+
+  .flow-rail__step:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .flow-rail__num {
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    color: color-mix(in srgb, var(--color-text) 40%, transparent);
+  }
+
+  .flow-rail__step.is-done .flow-rail__num {
+    color: var(--color-accent);
+  }
+
+  .flow-rail__step.is-current {
+    color: var(--color-text);
+  }
+
+  .flow-rail__step.is-current .flow-rail__num {
+    color: var(--color-primary);
+  }
+
+  .flow-rail__step.is-current .flow-rail__label {
+    font-weight: 600;
+  }
+
+  @media (min-width: 1024px) {
+    .flow-shell {
+      grid-template-columns: 14.5rem minmax(0, 1fr);
+      column-gap: 3.5rem;
+      max-width: 58rem;
+      align-items: stretch;
+    }
+
+    .flow-rail {
+      display: block;
+      position: sticky;
+      top: 6.5rem;
+    }
+
+    .flow-progress {
+      display: none;
+    }
+  }
+
+  /* ── Split-screen auth ── */
+  .auth-split {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--color-bg);
+  }
+
+  .auth-split__aside {
+    display: none;
+  }
+
+  .auth-split__brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+
+  .auth-split__kicker {
+    margin: 0.35rem 0 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-eyebrow);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-text) 72%, transparent);
+  }
+
+  .auth-split__photo {
+    width: 100%;
+    max-width: 24rem;
+  }
+
+  .auth-split__foot {
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .auth-split__quote {
+    margin: 0 0 1rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+    line-height: 1.4;
+    color: var(--color-text);
+  }
+
+  .auth-split__trust {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-sans);
+    font-size: var(--text-caption);
+    color: color-mix(in srgb, var(--color-text) 70%, transparent);
+  }
+
+  .auth-split__trust li {
+    position: relative;
+    padding-left: 1.1rem;
+  }
+
+  .auth-split__trust li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 0.45rem;
+    height: 1px;
+    background: var(--color-secondary);
+  }
+
+  .auth-split__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: clamp(4rem, 8vw, 6rem) var(--space-inline) clamp(2rem, 6vw, 4rem);
+  }
+
+  .auth-split__form {
+    width: 100%;
+    max-width: 29rem;
+    margin-inline: auto;
+  }
+
+  .auth-split__mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    width: 100%;
+    max-width: 29rem;
+    margin: 0 auto 1.5rem;
+  }
+
+  @media (min-width: 900px) {
+    .auth-split {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    }
+
+    .auth-split__aside {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(1.5rem, 3vw, 2.5rem);
+      height: 100vh;
+      height: 100svh;
+      padding: clamp(2rem, 4vw, 3.5rem);
+      background: var(--color-surface);
+      border-right: 1px solid var(--color-border);
+    }
+
+    .auth-split__mobile-brand {
+      display: none;
+    }
+  }
+
+  /* Short laptop screens: keep the whole editorial panel above the fold. */
+  @media (min-width: 900px) and (max-height: 940px) {
+    .auth-split__aside {
+      gap: 1.4rem;
+      padding: 2rem clamp(1.75rem, 3vw, 3rem);
+    }
+
+    .auth-split__photo {
+      max-width: 19rem;
+    }
+
+    .auth-split__quote {
+      font-size: 1.1rem;
+    }
+
+    .auth-split__trust {
+      gap: 0.35rem;
+    }
+  }
+
+  /* ── Mobile bottom navigation ── */
+  .mobile-tabbar {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .mobile-tabbar {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 45;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      background: var(--color-bg);
+      border-top: 1px solid var(--color-border);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .mobile-tabbar__item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      min-height: 3.6rem;
+      padding: 0.35rem 0.2rem;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.1;
+      color: color-mix(in srgb, var(--color-text) 72%, transparent);
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: color var(--transition-ui);
+    }
+
+    .mobile-tabbar__item::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 30%;
+      right: 30%;
+      height: 2px;
+      border-radius: 0 0 2px 2px;
+      background: transparent;
+      transition:
+        background-color var(--transition-ui),
+        left var(--transition-ui),
+        right var(--transition-ui);
+    }
+
+    .mobile-tabbar__item[aria-current="page"] {
+      color: var(--color-primary);
+    }
+
+    .mobile-tabbar__item[aria-current="page"]::before {
+      background: var(--color-primary);
+      left: 34%;
+      right: 34%;
+    }
+
+    .mobile-tabbar__item:active {
+      transform: translateY(1px);
+    }
+
+    .mobile-tabbar__item svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    footer {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Only layouts that actually render the bottom bar reserve room for it;
+       task flows keep their footer flush. */
+    footer.footer--tabs {
+      padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+    }
+
+    /* Footer links are a primary route on phones, so give each one a full
+       thumb target instead of the compact desktop text link. */
+    footer .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
+  }
+
+  /* ── Motion ──
+     One authored entrance for routes and for the hero, plus interface
+     feedback on photos, dialogs and the tab bar. Every rule is turned off by
+     the global prefers-reduced-motion block at the end of this file. */
+
+  .route-enter {
+    animation: route-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes route-enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .rise {
+    animation: rise 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .rise--1 {
+    animation-delay: 40ms;
+  }
+
+  .rise--2 {
+    animation-delay: 110ms;
+  }
+
+  .rise--3 {
+    animation-delay: 180ms;
+  }
+
+  .rise--4 {
+    animation-delay: 250ms;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .photo-frame {
+    transition: border-color var(--transition-ui);
+  }
+
+  .photo-frame__img {
+    transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .photo-frame:hover .photo-frame__img {
+    transform: scale(1.02);
+  }
+
+  .modal-overlay {
+    animation: fade-in 180ms ease-out both;
+  }
+
+  .modal-panel {
+    animation: modal-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Phones present dialogs as a bottom sheet; the panel rises from the edge
+     it is anchored to rather than fading in from the centre. */
+  @media (max-width: 639px) {
+    .modal-panel {
+      animation-name: sheet-in;
+    }
+  }
+
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
 
@@ -623,6 +1555,10 @@ footer {
     max-width: 100%;
   }
 
+  .tab {
+    margin-right: 0;
+  }
+
   .card {
     padding: 1.25rem;
   }
@@ -633,31 +1569,17 @@ footer {
     gap: 0.2rem;
   }
 
-  .mh-proposal,
-  .mh-concern {
-    padding: 3.5rem 1.25rem 4rem;
+  .form-grid--two {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .mh-proposal-card,
-  .mh-concern-card {
-    padding: 1.25rem;
-  }
-
-  .mh-header {
-    margin-bottom: 1.5rem;
-  }
-
-  .mh-field-row,
-  .mh-response-actions,
-  .mh-decline-actions,
-  .mh-actions {
+  .form-actions {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .mh-actions .mh-btn,
-  .mh-response-actions .mh-btn,
-  .mh-decline-actions .mh-btn {
+  .form-actions .btn-primary,
+  .form-actions .btn-outline {
     width: 100%;
   }
 }
@@ -670,5 +1592,13 @@ footer {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Loading must still read as "in progress"; decorative motion stays off. */
+  .spinner {
+    animation: none !important;
+    border-top-color: var(--color-primary) !important;
+    border-right-color: var(--color-primary) !important;
+    opacity: 1 !important;
   }
 }

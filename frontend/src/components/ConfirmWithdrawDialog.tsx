@@ -36,10 +36,12 @@ export default function ConfirmWithdrawDialog({
           longer be shown to anyone.
         </p>
         {matchState === 'both_accepted' && (
-          <p className="mb-3 border border-primary/40 px-4 py-3 text-sm" role="note">
-            Heads up: both families have already accepted the current match.
-            Withdrawing now will cancel that accepted match as well.
-          </p>
+          <div className="alert alert--info" role="note">
+            <p className="text-sm leading-relaxed">
+              Heads up: both families have already accepted the current match.
+              Withdrawing now will cancel that accepted match as well.
+            </p>
+          </div>
         )}
       </div>
 
@@ -79,15 +81,15 @@ export default function ConfirmWithdrawDialog({
       )}
 
       {error && (
-        <p className="text-body text-sm mb-4" role="alert">
+        <p className="field-error mb-4" role="alert">
           {error}
         </p>
       )}
 
-      <div className="flex gap-3 justify-end">
+      <div className="form-actions justify-end">
         <button
           type="button"
-          className="border border-border text-text/70 px-5 py-2 text-sm"
+          className="btn-outline"
           onClick={onCancel}
           disabled={withdrawing}
         >
@@ -95,7 +97,7 @@ export default function ConfirmWithdrawDialog({
         </button>
         <button
           type="button"
-          className="btn-primary text-sm"
+          className="btn-primary"
           onClick={() => onConfirm(effectiveReason)}
           disabled={withdrawing}
         >

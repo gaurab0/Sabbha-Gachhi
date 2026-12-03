@@ -9,37 +9,9 @@ import {
   verifyPhone,
 } from "../api/auth";
 
-const STYLES = `
-.vp-wrap { font-family: Georgia, "Times New Roman", serif; color: var(--ink); background: var(--paper); min-height: 100vh; padding: 64px 24px 80px; }
-.vp-card { max-width: 520px; margin: 0 auto; background: var(--paper); border: 1px solid var(--line); padding: 32px 28px; }
-.vp-kicker { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mango); }
-.vp-title { font-family: Georgia, "Times New Roman", serif; color: var(--sindoor); font-size: 24px; line-height: 1.25; margin: 0 0 10px; }
-.vp-help { font-size: 14px; line-height: 1.6; margin: 0 0 16px; }
-.vp-muted { color: var(--ink); opacity: 0.6; font-size: 13px; }
-.vp-field { margin-bottom: 16px; }
-.vp-field label { display: block; font-size: 13px; margin-bottom: 6px; opacity: 0.75; }
-.vp-field input, .vp-field select { width: 100%; box-sizing: border-box; border: 1px solid var(--line); background: var(--paper-alt); padding: 10px 12px; font-size: 14px; border-radius: 6px; color: var(--ink); }
-.vp-phone-row { display: flex; gap: 8px; }
-.vp-phone-row select { width: 128px; flex-shrink: 0; }
-.vp-btn { border: 1px solid var(--sindoor); background: var(--sindoor); color: var(--paper); padding: 10px 20px; font-size: 14px; cursor: pointer; }
-.vp-btn:disabled { background: var(--line); border-color: var(--line); cursor: not-allowed; }
-.vp-btn-ghost { background: transparent; color: var(--sindoor); border-color: var(--line); }
-.vp-otp { display: flex; gap: 8px; margin: 12px 0 20px; }
-.vp-otp input { width: 44px; height: 52px; text-align: center; font-size: 22px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper-alt); color: var(--ink); }
-.vp-error { color: #8f1d2c; font-size: 14px; margin: 0 0 12px; }
-.vp-ok { color: #2e6b34; font-size: 14px; margin: 0 0 12px; }
-.vp-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
-.vp-badges { display: flex; gap: 8px; margin: 0 0 16px; }
-.vp-badge { font-size: 12px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; }
-.vp-badge[data-on="true"] { border-color: var(--sindoor); color: var(--sindoor); }
-.vp-badge[data-on="false"] { opacity: 0.55; }
-`;
-
-// Indicative client list only — the server allow-list (PHONE_ALLOWED_COUNTRIES)
-// is authoritative; unsupported picks fail with a clear message.
 const COUNTRIES = [
-  { iso: "NP", name: "Nepal", dial: "+977" },
   { iso: "IN", name: "India", dial: "+91" },
+  { iso: "NP", name: "Nepal", dial: "+977" },
   { iso: "BD", name: "Bangladesh", dial: "+880" },
   { iso: "AE", name: "UAE", dial: "+971" },
   { iso: "QA", name: "Qatar", dial: "+974" },
@@ -57,7 +29,7 @@ export function PhoneVerifyPage() {
   const navigate = useNavigate();
   const { emailVerified, phoneVerified, setPhoneVerified } = useAuth();
   const [step, setStep] = useState<"number" | "code">("number");
-  const [country, setCountry] = useState("NP");
+  const [country, setCountry] = useState("IN");
   const [national, setNational] = useState("");
   const [masked, setMasked] = useState("");
   const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
@@ -205,10 +177,7 @@ export function PhoneVerifyPage() {
     e.preventDefault();
     setMessage("");
     try {
-      const res = await changePhone(
-        { country_code: newCountry, national_number: newNational },
-        password
-      );
+      const res = await changePhone({ country_code: newCountry, national_number: newNational }, password);
       setMessage(`${res.message} (${res.pending_phone_masked})`);
       setStep("code");
       setCooldown(RESEND_COOLDOWN);
@@ -219,86 +188,120 @@ export function PhoneVerifyPage() {
     }
   };
 
-  const expText =
-    expiresIn > 0
-      ? `Code expires in ${Math.floor(expiresIn / 60)}:${String(expiresIn % 60).padStart(2, "0")}`
-      : "Code expired — request a new one.";
+  const expText = expiresIn > 0 ? `Code expires in ${Math.floor(expiresIn / 60)}:${String(expiresIn % 60).padStart(2, "0")}` : "Code expired — request a new one.";
 
   return (
-    <div className="vp-wrap">
-      <style>{STYLES}</style>
-      <main className="vp-card">
-        <p className="vp-kicker">Verify your phone</p>
-        <h1 className="vp-title">Secure your account</h1>
-        <div className="vp-badges" aria-label="Verification status">
-          <span className="vp-badge" data-on={String(!!emailVerified)}>
-            Email {emailVerified ? "✓ verified" : "… pending"}
+    <div className="auth-shell">
+      <Link to="/" className="auth-shell__back">
+        <span aria-hidden="true">←</span>
+        <span>Back to home</span>
+      </Link>
+      <header className="auth-shell__header column column--auth">
+        <div className="auth-shell__mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 3c-1.5 3-4.5 6-4.5 9a4.5 4.5 0 0 0 9 0c0-3-3-6-4.5-9z" />
+          </svg>
+        </div>
+        <div>
+          <p className="auth-shell__kicker">Saurath Sabha Gachhi</p>
+          <p className="auth-shell__subtle">Phone verification</p>
+        </div>
+      </header>
+      <main className="auth-card column column--auth">
+        <header className="auth-card__header">
+          <p className="eyebrow eyebrow--left">Verify your phone</p>
+          <h1 className="auth-card__title">Secure your account</h1>
+          <p className="auth-card__lead">We use a quick phone check to help keep introductions private and accountable.</p>
+        </header>
+
+        <div className="flex flex-wrap gap-2 mb-6">
+          <span className={`badge ${emailVerified ? "badge--success" : ""}`}>
+            <span className="badge__dot" />
+            Email {emailVerified ? "verified" : "pending"}
           </span>
-          <span className="vp-badge" data-on={String(!!phoneVerified)}>
-            Phone {phoneVerified ? "✓ verified" : "… pending"}
+          <span className={`badge ${phoneVerified ? "badge--success" : "badge--warning"}`}>
+            <span className="badge__dot" />
+            Phone {phoneVerified ? "verified" : "pending"}
           </span>
         </div>
 
         {step === "number" && (
           <>
-            <p className="vp-help">
-              Enter the mobile number you control. We&apos;ll text you a 6-digit code
-              (valid 5 minutes).
-            </p>
-            {status === "error" && <p className="vp-error">{message}</p>}
-            <div className="vp-field">
-              <label htmlFor="vp-country">Country</label>
-              <div className="vp-phone-row">
-                <select
-                  id="vp-country"
-                  value={country}
-                  onChange={(e) => setCountry(e.target.value)}
-                >
-                  {COUNTRIES.map((c) => (
-                    <option key={c.iso} value={c.iso}>
-                      {c.name} ({c.dial})
-                    </option>
-                  ))}
-                </select>
-                <input
-                  id="vp-national"
-                  inputMode="tel"
-                  autoComplete="tel-national"
-                  placeholder="e.g. 9812345678"
-                  value={national}
-                  onChange={(e) => setNational(e.target.value.replace(/[^\d+\s]/g, ""))}
-                  aria-label="Phone number without country code"
-                />
+            {status === "error" && (
+              <div className="alert alert--subtle mb-4" role="alert" id="phone-verify-status">
+                <p className="field-error m-0">{message}</p>
               </div>
+            )}
+            <div className="form-grid">
+              <div>
+                <label className="label" htmlFor="vp-country">Country</label>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <select id="vp-country" className="select sm:max-w-[220px]" value={country} onChange={(e) => setCountry(e.target.value)}>
+                    {COUNTRIES.map((c) => (
+                      <option key={c.iso} value={c.iso}>
+                        {c.name} ({c.dial})
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    id="vp-national"
+                    className="input"
+                    inputMode="tel"
+                    autoComplete="tel-national"
+                    placeholder="e.g. 9812345678"
+                    value={national}
+                    onChange={(e) => setNational(e.target.value.replace(/[^\d+\s]/g, ""))}
+                    aria-label="Phone number without country code"
+                  />
+                </div>
+              </div>
+              <button type="button" className="btn-primary w-full sm:w-auto" disabled={status === "loading" || !national.trim()} onClick={() => void startWith(country, national.trim(), "sms")}>
+                {status === "loading" ? (
+                  <span className="flex items-center gap-2">
+                    <span className="spinner" aria-hidden="true" />
+                    Sending…
+                  </span>
+                ) : (
+                  "Send code"
+                )}
+              </button>
             </div>
-            <button
-              type="button"
-              className="vp-btn"
-              disabled={status === "loading" || !national.trim()}
-              onClick={() => void startWith(country, national.trim(), "sms")}
-            >
-              {status === "loading" ? "Sending…" : "Send code"}
-            </button>
           </>
         )}
 
         {step === "code" && (
           <>
-            <p className="vp-help">
-              Code sent{masked ? <> to <strong>{masked}</strong></> : ""}.{" "}
-              <span className="vp-muted">{expText}</span>
+            <p className="text-body text-text/75 mb-4">
+              Code sent{masked ? <> to <strong>{masked}</strong></> : ""}. <span className="text-text/70">{expText}</span>
             </p>
-            {status === "success" && <p className="vp-ok">{message}</p>}
-            {status === "error" && <p className="vp-error">{message}</p>}
-            {status === "idle" && message && <p className="vp-muted">{message}</p>}
-            <form onSubmit={handleOtpSubmit}>
-              <div className="vp-otp" onPaste={handleOtpPaste}>
+            {status === "success" && (
+              <div className="alert alert--success mb-4" role="status" id="phone-verify-status">
+                <p className="m-0 text-body">{message}</p>
+              </div>
+            )}
+            {status === "error" && (
+              <div className="alert alert--subtle mb-4" role="alert" id="phone-verify-status">
+                <p className="field-error m-0">{message}</p>
+              </div>
+            )}
+            {status === "idle" && message && (
+              <p className="text-body text-text/70 mb-4" role="status" id="phone-verify-status">{message}</p>
+            )}
+            <form onSubmit={handleOtpSubmit} className="mb-6">
+              <div
+                className="flex flex-wrap gap-1.5 sm:gap-2 mb-4"
+                role="group"
+                aria-label="6-digit verification code"
+                aria-describedby="phone-verify-status"
+                onPaste={handleOtpPaste}
+              >
                 {otp.map((d, i) => (
                   <input
                     key={i}
                     ref={(el) => {
                       otpRefs.current[i] = el;
                     }}
+                    className="input w-10 h-12 text-center text-base sm:w-12 sm:h-14 sm:text-lg"
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     maxLength={1}
@@ -309,98 +312,54 @@ export function PhoneVerifyPage() {
                   />
                 ))}
               </div>
-              <button type="submit" className="vp-btn" disabled={otp.some((d) => !d)}>
+              <button type="submit" className="btn-primary" disabled={otp.some((d) => !d)}>
                 Verify code
               </button>
             </form>
-            <div className="vp-row">
-              <button
-                type="button"
-                className="vp-btn vp-btn-ghost"
-                disabled={cooldown > 0}
-                onClick={() => void handleResend("sms")}
-              >
+            <div className="flex flex-wrap items-center gap-3 mb-4">
+              <button type="button" className="btn-ghost" disabled={cooldown > 0} onClick={() => void handleResend("sms")}>
                 {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend code"}
               </button>
-              <button
-                type="button"
-                className="vp-btn vp-btn-ghost"
-                disabled={cooldown > 0}
-                onClick={() => void handleResend("voice")}
-                title="Receive the code by automated call"
-              >
+              <button type="button" className="btn-ghost" disabled={cooldown > 0} onClick={() => void handleResend("voice")}>
                 Call me
               </button>
-              <button
-                type="button"
-                className="vp-btn vp-btn-ghost"
-                disabled={cooldown > 0}
-                onClick={() => void handleResend("whatsapp")}
-                title="Receive the code on WhatsApp"
-              >
+              <button type="button" className="btn-ghost" disabled={cooldown > 0} onClick={() => void handleResend("whatsapp")}>
                 WhatsApp
               </button>
             </div>
-            <div className="vp-row">
-              <button
-                type="button"
-                className="vp-btn vp-btn-ghost"
-                onClick={() => {
-                  setStep("number");
-                  setShowChange(false);
-                }}
-              >
+            <div className="form-row">
+              <button type="button" className="btn-subtle" onClick={() => { setStep("number"); setShowChange(false); }}>
                 Change number
               </button>
-              <Link to="/" className="vp-muted">
+              <Link to="/" className="btn-subtle">
                 Back home
               </Link>
             </div>
-            <div className="vp-row">
-              <button
-                type="button"
-                className="vp-btn vp-btn-ghost"
-                onClick={() => setShowChange((s) => !s)}
-              >
+            <div className="mt-4">
+              <button type="button" className="btn-subtle" onClick={() => setShowChange((s) => !s)}>
                 Move to a new number (needs password)
               </button>
             </div>
             {showChange && (
-              <form onSubmit={handleChange} style={{ marginTop: 16 }}>
-                <div className="vp-field">
-                  <label htmlFor="vp-new-country">New number</label>
-                  <div className="vp-phone-row">
-                    <select
-                      id="vp-new-country"
-                      value={newCountry}
-                      onChange={(e) => setNewCountry(e.target.value)}
-                    >
+              <form onSubmit={handleChange} className="form-grid mt-6">
+                <div>
+                  <label className="label" htmlFor="vp-new-country">New number</label>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <select id="vp-new-country" className="select sm:max-w-[220px]" value={newCountry} onChange={(e) => setNewCountry(e.target.value)}>
                       {COUNTRIES.map((c) => (
                         <option key={c.iso} value={c.iso}>
                           {c.name} ({c.dial})
                         </option>
                       ))}
                     </select>
-                    <input
-                      inputMode="tel"
-                      value={newNational}
-                      onChange={(e) => setNewNational(e.target.value.replace(/[^\d+\s]/g, ""))}
-                      required
-                    />
+                    <input className="input" inputMode="tel" value={newNational} onChange={(e) => setNewNational(e.target.value.replace(/[^\d+\s]/g, ""))} required />
                   </div>
                 </div>
-                <div className="vp-field">
-                  <label htmlFor="vp-password">Current password</label>
-                  <input
-                    id="vp-password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    autoComplete="current-password"
-                    required
-                  />
+                <div>
+                  <label className="label" htmlFor="vp-password">Current password</label>
+                  <input id="vp-password" className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
                 </div>
-                <button type="submit" className="vp-btn">
+                <button type="submit" className="btn-primary w-full sm:w-auto">
                   Send code to new number
                 </button>
               </form>

@@ -30,14 +30,11 @@ export function PhotoFrame({
 }: PhotoFrameProps) {
   return (
     <figure className={`photo-frame-wrapper m-0 ${className}`}>
+      {/* A thin warm mat inside the frame reads like a mounted print rather
+          than a bordered web image. */}
       <div
-        className="photo-frame relative w-full overflow-hidden rounded-lg border border-border bg-bg shadow-xs transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-md"
+        className="photo-frame relative w-full overflow-hidden rounded-[var(--radius-media)] border border-border bg-surface p-1.5"
         style={{ aspectRatio }}>
-        {/* Subtle decorative inner hairline */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 rounded-lg ring-1 ring-inset ring-black/5"
-        />
         <img
           src={src}
           srcSet={srcSet}
@@ -50,12 +47,12 @@ export function PhotoFrame({
           // fetchPriority for React 19 / modern browsers
           {...(priority ? { fetchPriority: "high" } : {})}
           style={{ objectPosition }}
-          className="photo-frame__img block h-full w-full object-cover transition-transform duration-500 ease-out hover:scale-[1.015]"
+          className="photo-frame__img block h-full w-full rounded-[2px] object-cover"
           {...rest}
         />
       </div>
       {caption && (
-        <figcaption className="photo-frame__caption mt-2.5 font-serif text-[0.84rem] italic leading-normal text-text/65">
+        <figcaption className="photo-frame__caption mt-2.5 font-serif text-[0.82rem] italic leading-snug text-text/72">
           {caption}
         </figcaption>
       )}

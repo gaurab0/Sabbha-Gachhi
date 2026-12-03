@@ -31,14 +31,16 @@ export class ErrorBoundary extends Component<Props, State> {
         return this.props.fallback;
       }
       return (
-        <section className="px-5 pt-[5.5rem] pb-16 sm:px-8 sm:pt-24 sm:pb-20">
-          <div className="container max-w-[640px]">
-            <p className="text-caption text-text/60 tracking-wider mb-3">Something went wrong</p>
+        <section className="page-section">
+          <div className="column column--narrow">
+            <p className="eyebrow eyebrow--left">Something went wrong</p>
             <h1 className="text-heading text-primary mb-4">An unexpected error occurred</h1>
-            <p className="text-body leading-relaxed mb-8">
-              We encountered an issue displaying this page. Please try refreshing, or return home.
-            </p>
-            <div className="flex gap-4">
+            <div className="alert mb-8">
+              <p className="text-body leading-relaxed">
+                We encountered an issue displaying this page. Please try refreshing, or return home.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-4">
               <button
                 type="button"
                 className="btn-primary"

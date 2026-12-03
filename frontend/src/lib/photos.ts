@@ -16,9 +16,11 @@ export interface PhotoDef {
 
 export const PHOTOS: Record<PhotoKey, PhotoDef> = {
   heroMandap: {
-    base: "hero-mandap",
-    widths: [480, 768, 1024],
-    width: 1024,
+    // The hero frame is 4:5, so this is a native portrait crop of the same
+    // photograph rather than a landscape image scaled into a tall frame.
+    base: "hero-mandap-portrait",
+    widths: [320, 480, 546],
+    width: 546,
     height: 682,
     alt: "A decorated wedding mandap beneath the mango trees at Saurath",
   },
@@ -46,7 +48,10 @@ export const PHOTOS: Record<PhotoKey, PhotoDef> = {
 };
 
 export function photoSrc(photo: PhotoDef): string {
-  return `/images/${photo.base}.webp`;
+  // The base files duplicated the largest responsive variant. Point the
+  // fallback at that variant instead of shipping a second copy.
+  const largest = photo.widths[photo.widths.length - 1];
+  return `/images/${photo.base}-${largest}w.webp`;
 }
 
 export function photoSrcSet(photo: PhotoDef): string {

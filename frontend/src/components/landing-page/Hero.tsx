@@ -19,74 +19,75 @@ const heroProof = [
   },
 ];
 
+const HERO_SIZES = "(max-width: 768px) 100vw, (max-width: 1200px) 46vw, 540px";
+
 export function Hero() {
   return (
-    <section className="pt-[clamp(3.5rem,7vw,5.25rem)] pb-[clamp(3rem,6vw,4.5rem)]">
-      <div className="container">
-        <div className="mx-auto max-w-175 text-center">
-          <p className="m-0 mb-[1.4rem] flex items-center justify-center gap-[0.9rem] font-sans text-[0.78rem] font-medium tracking-[0.14em] text-text/62 uppercase max-sm:gap-2 max-sm:text-[0.68rem] max-sm:tracking-widest max-sm:[&>span]:hidden">
-            <span
-              aria-hidden="true"
-              className="inline-block h-px w-8 bg-secondary"
-            />
-            Saurath Sabha Gachhi Panji Tradition
-            <span
-              aria-hidden="true"
-              className="inline-block h-px w-8 bg-secondary"
-            />
-          </p>
-          <h1 className="m-0 mb-[1.3rem] text-[clamp(2.4rem,5vw,3.3rem)] leading-[1.16] font-medium tracking-[-0.01em] text-balance max-sm:text-3xl">
-            Continuing a Tradition of
-            <br />
-            <em className="font-medium">Dignified Matchmaking</em>
-          </h1>
-          <p className="m-0 mx-auto mb-[2.1rem] max-w-150 text-body leading-[1.65] text-text/82">
-            A private, non-profit platform preserving the seven-century panji
-            tradition — dowry-free, genealogy-verified matchmaking by invitation
-            only.
-          </p>
-          <div className="mb-14 flex flex-wrap items-center justify-center gap-[0.8rem] max-sm:flex-col max-sm:items-stretch">
-            <Link to="/register" className="btn-primary font-sans">
-              Request an Invitation
-            </Link>
-            <Link
-              to="/about"
-              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-border bg-transparent px-6 py-3 font-sans text-body font-medium text-text no-underline transition-[border-color,background-color] duration-160 hover:border-[color-mix(in_srgb,var(--color-text)_40%,var(--color-border))] hover:bg-[color-mix(in_srgb,var(--color-border)_22%,transparent)]">
-              Read Our Charter
-            </Link>
+    <section className="page-section hero-section">
+      <div className="column column--wide">
+        <div className="grid items-center gap-10 md:grid-cols-[1.15fr_0.85fr] md:gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
+          <div className="max-w-[36rem]">
+            <p className="eyebrow eyebrow--left rise rise--1">
+              Saurath Sabha Gachhi Panji Tradition
+            </p>
+            <h1 className="rise rise--2 text-display m-0 mb-4 font-medium leading-[1.05] text-balance sm:mb-6">
+              Continuing a Tradition of{" "}
+              <em className="font-medium">Dignified Matchmaking</em>
+            </h1>
+            <p className="rise rise--3 m-0 mb-6 max-w-[34rem] text-body leading-relaxed text-text/80 sm:mb-9">
+              A private, non-profit platform preserving the seven-century panji
+              tradition — dowry-free, genealogy-verified matchmaking by
+              invitation only.
+            </p>
+            <div className="rise rise--4 flex flex-row flex-wrap items-center gap-3">
+              <Link to="/request-invite" className="btn-primary whitespace-nowrap px-3 text-[0.85rem] sm:px-5 sm:text-body">
+                Request an invitation
+              </Link>
+              <Link to="/about" className="btn-outline whitespace-nowrap px-3 text-[0.85rem] sm:px-5 sm:text-body">
+                Read our charter
+              </Link>
+            </div>
           </div>
-          <dl className="m-0 grid grid-cols-3 gap-8 border-y border-border py-[1.8rem] text-left max-sm:grid-cols-1 max-sm:gap-[1.4rem]">
-            {heroProof.map((item, i) => (
-              <div
-                key={item.term}
-                className={
-                  i === 0
-                    ? ""
-                    : "max-sm:border-t max-sm:border-border max-sm:pt-[1.4rem] sm:border-l sm:border-border sm:pl-8"
-                }>
-                <dt className="font-sans text-[0.72rem] font-medium tracking-[0.12em] text-text/[0.55] uppercase">
-                  {item.term}
-                </dt>
-                <dd className="m-0 mt-[0.45rem] text-[1.02rem] leading-normal">
-                  {item.detail}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <div className="mt-[clamp(2.5rem,6vw,4rem)]">
           <PhotoFrame
             src={photoSrc(PHOTOS.heroMandap)}
             srcSet={photoSrcSet(PHOTOS.heroMandap)}
             alt={PHOTOS.heroMandap.alt}
             width={PHOTOS.heroMandap.width}
             height={PHOTOS.heroMandap.height}
-            aspectRatio="16/9"
+            aspectRatio="4/5"
             priority
-            sizes="(max-width: 768px) 100vw, 800px"
+            sizes={HERO_SIZES}
+            objectPosition="center 42%"
+            className="hero-photo rise rise--2 md:mt-2"
             caption="Saurath Sabha Gachhi — where Maithil families have gathered beneath the gachhi for generations."
           />
         </div>
+
+        <dl className="rise rise--4 m-0 mt-8 grid grid-cols-1 border-t border-border sm:mt-10 sm:grid-cols-3">
+          {heroProof.map((item, i) => (
+            <div
+              key={item.term}
+              className={`border-b border-border py-4 last:border-b-0 sm:border-b-0 sm:py-5 ${
+                i === 0
+                  ? "sm:pr-7"
+                  : i === 1
+                    ? "sm:border-l sm:border-border sm:px-7"
+                    : "sm:border-l sm:border-border sm:pl-7"
+              }`}>
+              <dt className="flex items-baseline gap-2 font-sans text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-text/70 sm:gap-3 sm:text-eyebrow sm:tracking-[0.14em]">
+                <span
+                  aria-hidden="true"
+                  className="ledger-num font-serif text-[1.1rem] font-normal leading-none tracking-normal text-primary/85 sm:text-[1.4rem]">
+                  0{i + 1}
+                </span>
+                {item.term}
+              </dt>
+              <dd className="m-0 mt-2 text-[0.85rem] leading-snug text-text/80 sm:mt-3 sm:text-body sm:leading-normal">
+                {item.detail}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { PageHero } from "./PageHero";
 import { PhotoFrame } from "./PhotoFrame";
 import { PHOTOS, photoSrc, photoSrcSet } from "../lib/photos";
 
@@ -28,67 +30,63 @@ const thingsToKnow = [
 export default function SaurathMelaPage() {
   return (
     <main>
-      <section className="container py-16">
-        <p className="text-caption text-text/60 tracking-wider mb-4">An annual tradition</p>
-        <h1 className="text-heading sm:text-display text-primary leading-tight mb-6">
-          The Saurath Mela
-        </h1>
-        <p className="text-body max-w-[620px] leading-relaxed">
-          For generations, families have gathered at Saurath Sabha Gachhi
-          to meet, consult the panjikars, and continue a tradition rooted
-          in Maithil genealogy and community.
-        </p>
-        <div className="mt-10 max-w-[860px]">
-          <PhotoFrame
-            src={photoSrc(PHOTOS.heroMandap)}
-            srcSet={photoSrcSet(PHOTOS.heroMandap)}
-            alt={PHOTOS.heroMandap.alt}
-            width={PHOTOS.heroMandap.width}
-            height={PHOTOS.heroMandap.height}
-            aspectRatio="16/9"
-            priority
-            sizes="(max-width: 768px) 100vw, 860px"
-            caption="The gachhi at Saurath — families gathering as they have for centuries."
-          />
-        </div>
-      </section>
+      <PageHero
+        eyebrow="An annual tradition"
+        title="The Saurath Mela"
+        lead="For generations, families have gathered at Saurath Sabha Gachhi to meet, consult the panjikars, and continue a tradition rooted in Maithil genealogy and community."
+        photo="heroMandap"
+        caption="The gachhi at Saurath — families gathering as they have for centuries."
+        priority
+        actions={
+          <>
+            <Link to="/about" className="btn-outline">
+              The panji tradition
+            </Link>
+            <Link to="/support" className="btn-primary">
+              Support the Sabha
+            </Link>
+          </>
+        }
+      />
 
-      <section className="border-t border-border py-16">
-        <div className="container">
-          <p className="text-caption text-text/60 tracking-wider mb-4">About the gathering</p>
-          <h2 className="text-heading text-primary leading-tight mb-6">
-            A place where families have gathered for generations
-          </h2>
-          <div className="max-w-[620px] text-body leading-relaxed">
+      <section className="border-t border-border">
+        <div className="column page-section">
+          <div className="section-header">
+            <p className="eyebrow eyebrow--left">About the gathering</p>
+            <h2 className="text-section m-0 leading-tight">
+              A place where families have gathered for generations
+            </h2>
+          </div>
+          <div className="max-w-[42rem] space-y-5 text-body leading-relaxed text-text/80">
             <p>
               Saurath, near Madhubani in Bihar, is traditionally associated
               with the annual Sabha Gachhi gathering of Maithil families.
               The mela has long been connected with the panjikars and the
               careful keeping and consultation of genealogical records.
             </p>
-            <p className="mt-5">
+            <p>
               Families who continue to observe this tradition may visit in
               person, meet with panjikars, and discuss family lineage and
               marriage customs in the manner followed by their families.
             </p>
-            <p className="mt-5">
+            <p>
               The gathering is not a marketplace for matches. It is a
               community tradition, and for many families it remains a quiet
               opportunity to reconnect with a practice carried across
               generations.
             </p>
           </div>
-          <div className="quote-block mt-10 max-w-[620px]">
+          <div className="quote-block mt-10 max-w-[42rem]">
             <p className="text-heading text-primary mb-3">
               “The panji is not simply a record of names. It carries the
               memory of families across generations.”
             </p>
-            <p className="text-body leading-relaxed">
+            <p className="text-body leading-relaxed text-text/80">
               The mela and panji tradition have historically placed importance
               on knowing one's lineage before marriage.
             </p>
           </div>
-          <div className="mt-10 max-w-[620px]">
+          <div className="mt-10 max-w-[42rem]">
             <PhotoFrame
               src={photoSrc(PHOTOS.hastamelap)}
               srcSet={photoSrcSet(PHOTOS.hastamelap)}
@@ -103,39 +101,49 @@ export default function SaurathMelaPage() {
         </div>
       </section>
 
-      <section className="border-t border-border py-16">
-        <div className="container">
-          <p className="text-caption text-text/60 tracking-wider mb-4">Planning a visit</p>
-          <h2 className="text-heading text-primary mb-8">The essentials</h2>
-          <dl className="flex flex-col gap-7 max-w-[620px]">
+      <section className="border-t border-border">
+        <div className="column page-section">
+          <div className="section-header">
+            <p className="eyebrow eyebrow--left">Planning a visit</p>
+            <h2 className="text-section m-0">The essentials</h2>
+          </div>
+          <dl className="m-0 max-w-[42rem] border-t border-border">
             {melaDetails.map((detail) => (
-              <div key={detail.label}>
-                <dt className="text-caption text-text/60 tracking-wider mb-2">{detail.label}</dt>
-                <dd className="text-body leading-relaxed">{detail.value}</dd>
+              <div
+                key={detail.label}
+                className="grid gap-2 border-b border-border py-5 sm:grid-cols-[6.5rem_1fr] sm:gap-8">
+                <dt className="font-sans text-eyebrow font-semibold uppercase tracking-[0.12em] text-text/72">
+                  {detail.label}
+                </dt>
+                <dd className="m-0 max-w-[46ch] text-body leading-relaxed text-text/80">
+                  {detail.value}
+                </dd>
               </div>
             ))}
           </dl>
         </div>
       </section>
 
-      <section className="border-t border-border py-16">
-        <div className="container">
-          <p className="text-caption text-text/60 tracking-wider mb-4">For families attending</p>
-          <h2 className="text-heading text-primary mb-4">What to expect</h2>
-          <p className="text-body max-w-[620px] leading-relaxed mb-8">
-            The mela can be busy, but families need not approach it as a
-            hurried process. Take the time to speak with the appropriate
-            panjikar and understand the information being discussed.
-          </p>
-          <ol className="flex flex-col gap-7">
+      <section className="border-t border-border">
+        <div className="column page-section">
+          <div className="section-header">
+            <p className="eyebrow eyebrow--left">For families attending</p>
+            <h2 className="text-section m-0 mb-4">What to expect</h2>
+            <p className="text-body max-w-[42rem] leading-relaxed text-text/80">
+              The mela can be busy, but families need not approach it as a
+              hurried process. Take the time to speak with the appropriate
+              panjikar and understand the information being discussed.
+            </p>
+          </div>
+          <ol className="m-0 flex list-none flex-col gap-7 p-0">
             {thingsToKnow.map((item, i) => (
-              <li key={item} className="flex gap-5 items-start">
+              <li key={item} className="flex items-start gap-5">
                 <span className="step-number">{i + 1}</span>
-                <p className="text-body leading-relaxed">{item}</p>
+                <p className="text-body leading-relaxed text-text/80">{item}</p>
               </li>
             ))}
           </ol>
-          <div className="mt-12 max-w-[860px]">
+          <div className="mt-12 max-w-[42rem]">
             <PhotoFrame
               src={photoSrc(PHOTOS.havan)}
               srcSet={photoSrcSet(PHOTOS.havan)}
@@ -143,20 +151,22 @@ export default function SaurathMelaPage() {
               width={PHOTOS.havan.width}
               height={PHOTOS.havan.height}
               aspectRatio="21/9"
-              sizes="(max-width: 768px) 100vw, 860px"
+              sizes="(max-width: 768px) 100vw, 620px"
               caption="A quiet place to listen, consult, and preserve a living tradition."
             />
           </div>
         </div>
       </section>
 
-      <section className="border-t border-border py-16">
-        <div className="container">
-          <p className="text-caption text-text/60 tracking-wider mb-4">A living tradition</p>
-          <h2 className="text-heading text-primary leading-tight mb-4">
-            Come with patience, curiosity, and respect
-          </h2>
-          <p className="text-body max-w-[620px] leading-relaxed">
+      <section className="border-t border-border">
+        <div className="column page-section">
+          <div className="section-header">
+            <p className="eyebrow eyebrow--left">A living tradition</p>
+            <h2 className="text-section m-0 mb-4 leading-tight">
+              Come with patience, curiosity, and respect
+            </h2>
+          </div>
+          <p className="text-body max-w-[42rem] leading-relaxed text-text/80">
             Every family approaches marriage and genealogy differently. The
             mela is a place to listen, consult, and preserve a tradition in a
             way that remains meaningful to families today.

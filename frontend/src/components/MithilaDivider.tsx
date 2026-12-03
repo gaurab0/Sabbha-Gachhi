@@ -3,7 +3,7 @@ export function MithilaDivider({ className = "" }: { className?: string }) {
     <div
       aria-hidden="true"
       className={`flex items-center justify-center gap-3 py-6 opacity-60 ${className}`}>
-      <span className="h-px w-16 bg-gradient-to-r from-transparent to-border" />
+      <span className="h-px w-16 bg-border" />
       {/* Subtle traditional lotus petal motif */}
       <svg
         width="18"
@@ -19,7 +19,7 @@ export function MithilaDivider({ className = "" }: { className?: string }) {
         <path d="M7.5 12c-2.5.5-4.5 2-4.5 4a3 3 0 0 0 6 0c0-1.2-.5-2.8-1.5-4z" />
         <path d="M16.5 12c2.5.5 4.5 2 4.5 4a3 3 0 0 1-6 0c0-1.2.5-2.8 1.5-4z" />
       </svg>
-      <span className="h-px w-16 bg-gradient-to-l from-transparent to-border" />
+      <span className="h-px w-16 bg-border" />
     </div>
   );
 }

@@ -17,13 +17,16 @@ CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 
 FROM deps AS build
 ARG VITE_API_BASE_URL=/api
-ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL} \
+    NODE_ENV=production
 COPY . .
-RUN npm run build
+# Build, then write .gz siblings so nginx serves precompressed text assets.
+RUN npm run build && npm run precompress
 
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine3.24 AS prod
-COPY nginx.conf.template /etc/nginx/templates/default.conf.template
-COPY --from=build /app/dist /usr/share/nginx/html
+# --link keeps the runtime stages independent of the build layer cache.
+COPY --link nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY --link --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
   CMD wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1
