@@ -1,5 +1,8 @@
 services:
   frontend:
+    depends_on:
+      backend:
+        condition: service_healthy
     build:
       target: dev
     command: ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
@@ -34,11 +37,23 @@ services:
   migrate:
     build:
       target: dev
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   backend:
     build:
       target: dev
     command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     environment:
       DJANGO_DEBUG: "true"
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
@@ -56,6 +71,13 @@ services:
     build:
       target: dev
     command: ["celery", "-A", "core.celery", "worker", "--loglevel=INFO", "--pool=solo", "--hostname=worker@%h"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     environment:
       DJANGO_DEBUG: "true"
       CELERY_TASK_ALWAYS_EAGER: "false"
