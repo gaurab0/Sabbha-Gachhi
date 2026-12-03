@@ -2,6 +2,9 @@ services:
   mongo:
     image: mongo:8.0.32-noble
     environment:
+      # Work around MongoDB 8 refusing kernels 6.19-7.0.13 (SERVER-121912);
+      # per-thread caches also avoid the rseq bug on an unfixed kernel.
+      GLIBC_TUNABLES: glibc.pthread.rseq=1
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?set MONGO_ROOT_USERNAME in .env}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}
       MONGO_INITDB_DATABASE: ${MONGO_DATABASE:-sabha_gachhi}
