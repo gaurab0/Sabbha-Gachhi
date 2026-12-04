@@ -23,9 +23,9 @@ export default function SupportPage() {
   const [amount, setAmount] = useState(AMOUNTS[1]);
 
   return (
-    <main>
+    <div>
       <section className="page-intro">
-        <div className="shell">
+        <div className="wrap shell">
           <div className="page-hero-grid">
             <div>
               <p className="rail-label">Support the work</p>
@@ -50,7 +50,7 @@ export default function SupportPage() {
       </section>
 
       <section className="band rule-top">
-        <div className="shell">
+        <div className="wrap shell">
           <div className="editorial">
             <div className="rail">
               <p className="rail-label">
@@ -84,7 +84,7 @@ export default function SupportPage() {
       </section>
 
       <section className="band rule-top" id="give">
-        <div className="shell">
+        <div className="wrap shell">
           <div className="support-grid">
             <div>
               <p className="rail-label">
@@ -138,13 +138,13 @@ export default function SupportPage() {
       </section>
 
       <section className="band rule-top">
-        <div className="shell">
+        <div className="wrap shell">
           <p className="closing-line">
             The service stays free because some families give, and because no
             one takes a commission from a marriage.
           </p>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

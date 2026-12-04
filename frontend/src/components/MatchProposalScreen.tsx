@@ -135,7 +135,7 @@ export default function MatchProposalScreen({
           <p className="eyebrow">Proposed match</p>
         </header>
 
-        <main className="letter-body">
+        <div className="letter-body">
           <h1 className="flow-title">A proposed match.</h1>
           <p className="letter-meta">
             Shared by {proposal.shared_by_panjikar} · proposed {proposal.proposed_on}
@@ -224,7 +224,7 @@ export default function MatchProposalScreen({
               }}
             />
           )}
-        </main>
+        </div>
       </div>
     </div>
   );

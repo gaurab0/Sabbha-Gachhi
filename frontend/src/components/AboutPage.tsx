@@ -69,9 +69,9 @@ const JOIN = [
 
 export default function AboutPage() {
   return (
-    <main>
+    <div>
       <section className="page-intro">
-        <div className="shell">
+        <div className="wrap shell">
           <div className="page-hero-grid">
             <div>
               <p className="rail-label">The charter</p>
@@ -96,7 +96,7 @@ export default function AboutPage() {
       </section>
 
       <section className="band rule-top">
-        <div className="shell">
+        <div className="wrap shell">
           <div className="charter-grid">
             <aside className="charter-rail" aria-label="On this page">
               <a href="#what-this-is">What this is</a>
@@ -191,28 +191,16 @@ export default function AboutPage() {
 
               <section id="the-photographs" className="charter-section">
                 <h2 className="heading">The photographs</h2>
-                <div className="prose">
-                  <p>
-                    The photographs on this site show the Janaki Mandir at
-                    Janakpur and Maithil wedding customs. They are not pictures
-                    of Saurath or of any family registered here.
-                  </p>
-                </div>
-                <PhotoFrame
-                  className="section-media"
-                  src={photoSrc(PHOTOS.janakiMandir)}
-                  srcSet={photoSrcSet(PHOTOS.janakiMandir)}
-                  alt={PHOTOS.janakiMandir.alt}
-                  width={PHOTOS.janakiMandir.width}
-                  height={PHOTOS.janakiMandir.height}
-                  aspectRatio="16 / 9"
-                  sizes="(max-width: 1200px) 100vw, 860px"
-                />
+                <p className="field-note">
+                  The photographs on this site show the Janaki Mandir at
+                  Janakpur and Maithil wedding customs. They are not pictures of
+                  Saurath or of any family registered here.
+                </p>
               </section>
             </div>
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

@@ -34,9 +34,9 @@ const EXPECT = [
 
 export default function SaurathMelaPage() {
   return (
-    <main>
+    <div>
       <section className="page-intro">
-        <div className="shell">
+        <div className="wrap shell">
           <div className="mela-heading">
             <div>
               <p className="rail-label">Saurath, Madhubani</p>
@@ -52,7 +52,7 @@ export default function SaurathMelaPage() {
         </div>
       </section>
 
-      <div className="shell">
+      <div className="wrap shell">
         <PhotoFrame
           src={photoSrc(PHOTOS.saurathWide)}
           srcSet={photoSrcSet(PHOTOS.saurathWide)}
@@ -65,7 +65,7 @@ export default function SaurathMelaPage() {
       </div>
 
       <section className="band rule-top">
-        <div className="shell">
+        <div className="wrap shell">
           <div className="editorial">
             <div className="rail">
               <p className="rail-label">
@@ -87,33 +87,18 @@ export default function SaurathMelaPage() {
                   families it is also the one time in the year they meet
                   relatives and neighbours from other villages.
                 </p>
-                <p>
-                  The photograph above shows the Janaki Mandir at Janakpur. It
-                  is here for the sense of place, not as a picture of Saurath.
-                </p>
               </div>
             </div>
-            <aside className="side-col">
-              <PhotoFrame
-                src={photoSrc(PHOTOS.haldiFamily)}
-                srcSet={photoSrcSet(PHOTOS.haldiFamily)}
-                alt={PHOTOS.haldiFamily.alt}
-                width={PHOTOS.haldiFamily.width}
-                height={PHOTOS.haldiFamily.height}
-                aspectRatio="3 / 4"
-                sizes="(max-width: 1024px) 60vw, 16vw"
-              />
-            </aside>
           </div>
         </div>
       </section>
 
       <section className="band rule-top">
-        <div className="shell">
+        <div className="wrap shell">
           <div className="editorial">
             <div className="rail">
               <p className="rail-label">
-                <span className="rail-number">02</span> The essentials
+                <span className="rail-number">02</span> Essentials
               </p>
             </div>
             <div className="main-col">
@@ -132,11 +117,11 @@ export default function SaurathMelaPage() {
       </section>
 
       <section className="band rule-top">
-        <div className="shell">
+        <div className="wrap shell">
           <div className="editorial">
             <div className="rail">
               <p className="rail-label">
-                <span className="rail-number">03</span> What to expect
+                <span className="rail-number">03</span> At the mela
               </p>
             </div>
             <div className="main-col">
@@ -163,6 +148,6 @@ export default function SaurathMelaPage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

@@ -784,6 +784,13 @@ export default function RegistrationFlow(): React.ReactElement {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   }, [stepIndex]);
 
+  useEffect(() => {
+    document.documentElement.lang = language;
+    return () => {
+      document.documentElement.lang = "en";
+    };
+  }, [language]);
+
   const goNext = () => {
     if (step === "lineage" && !lineage.gotra.trim()) return;
     setStepIndex((i) => Math.min(i + 1, STEP_ORDER.length - 1));
@@ -875,7 +882,7 @@ export default function RegistrationFlow(): React.ReactElement {
   };
 
   return (
-    <main className="flow-page">
+    <div className="flow-page">
       <div className="flow-shell">
         <aside className="flow-rail" aria-label="Registration progress">
           <p className="rail-label">{t.brand}</p>
@@ -962,7 +969,7 @@ export default function RegistrationFlow(): React.ReactElement {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
 

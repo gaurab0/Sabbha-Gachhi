@@ -114,9 +114,9 @@ export default function StatusPage() {
   }
 
   const shell = (children: ReactNode) => (
-    <main className="app-page">
+    <div className="app-page">
       <div className="app-shell">{children}</div>
-    </main>
+    </div>
   )
 
   const stateScreen = (

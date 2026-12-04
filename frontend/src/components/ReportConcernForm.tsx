@@ -100,7 +100,7 @@ export default function ReportConcernForm({
           <p className="eyebrow">Private</p>
         </header>
 
-        <main className="letter-body">
+        <div className="letter-body">
           <h1 className="app-title">If something does not feel right, tell us.</h1>
           <p className="app-lede">
             This goes straight to a panjikar, privately. Write as much or as
@@ -181,7 +181,7 @@ export default function ReportConcernForm({
               {submitError}
             </p>
           )}
-        </main>
+        </div>
       </div>
     </div>
   );
