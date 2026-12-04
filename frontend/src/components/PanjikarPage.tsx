@@ -182,6 +182,7 @@ export default function PanjikarPage() {
           <span className="brand__word">Sabha Gachhi</span>
         </Link>
         <p className="workbench-label">Panjikar</p>
+        <p className="stamp stamp--clay">Preview data — not live records</p>
 
         <nav aria-label="Panjikar" className="workbench__nav">
           <NavLink to="/panjikar" end className="nav-link">Dashboard</NavLink>

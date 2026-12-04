@@ -25,3 +25,6 @@ dist-ssr
 
 # Installed design skill (recreate from skills-lock.json)
 .agents/
+
+# Taste-skill gate artifacts (local only)
+.taste-skill/

@@ -8,9 +8,9 @@ export function PublicLayout() {
         Skip to content
       </a>
       <Navbar />
-      <div id="main" tabIndex={-1}>
+      <main id="main" tabIndex={-1}>
         <Outlet />
-      </div>
+      </main>
       <Footer />
     </>
   );
