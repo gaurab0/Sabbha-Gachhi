@@ -59,7 +59,7 @@
 
   html {
     scroll-behavior: auto;
-    scroll-padding-top: 6rem;
+    scroll-padding-top: calc(var(--nav) + 1rem);
     -webkit-text-size-adjust: 100%;
   }
 
@@ -169,6 +169,14 @@
   select,
   textarea {
     font: inherit;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
   }
 
   button {
@@ -1788,6 +1796,53 @@
     .public-footer.closing .footer-grid > nav {
       grid-column: span 1;
     }
+
+    .public-footer .brand {
+      min-height: 2.75rem;
+    }
+
+    .footer-list {
+      gap: 0;
+    }
+
+    .footer-list a,
+    .footer-signout {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
+  }
+
+  /* A phone held sideways: let the screens grow rather than clip their content. */
+  @media (max-height: 560px) {
+    .landing-hero,
+    .record-section,
+    .public-footer.closing {
+      height: auto;
+      min-height: 100svh;
+    }
+
+    .landing-hero {
+      padding-top: calc(var(--nav) + 1.5rem);
+    }
+
+    .landing-hero > .wrap,
+    .hero-text,
+    .record-wrap {
+      height: auto;
+    }
+
+    .hero-grid {
+      flex: 0 0 auto;
+    }
+
+    .hero-copy {
+      justify-content: flex-start;
+    }
+
+    .hero-media {
+      height: 14rem;
+    }
   }
 
   /* ---------- Modal ---------- */
@@ -3271,5 +3326,16 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
