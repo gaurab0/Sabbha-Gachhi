@@ -5,15 +5,23 @@ import { PHOTOS, photoSrc, photoSrcSet } from "../../lib/photos";
 export function Hero() {
   return (
     <section className="landing-hero">
-      <div className="shell">
+      <div className="wrap shell">
+        <div className="hero-text">
+        <p className="locator">
+          <span>Saurath</span>
+          <span>Madhubani district</span>
+          <span>Ashadh</span>
+        </p>
+
         <div className="hero-grid">
-          <div className="hero-copy hero-enter">
-            <p className="rail-label">Saurath, Mithila</p>
-            <h1 className="display">The record comes before the match.</h1>
+          <div className="hero-copy">
+            <h1 className="display">
+              In Saurath, a matrimony record is read first.
+            </h1>
             <p className="lede">
-              Sabha Gachhi is a private, non-profit matrimony service for Maithil
-              families. A panjikar reads both family records before any
-              introduction is made.
+              Every Ashadh, in Saurath, a panjikar reads both family records
+              before any introduction is made. The service is private,
+              non-profit, and invitation only.
             </p>
             <div className="hero-actions">
               <Link to="/register" className="btn-primary">
@@ -37,21 +45,13 @@ export function Hero() {
               alt={PHOTOS.janakiMandir.alt}
               width={PHOTOS.janakiMandir.width}
               height={PHOTOS.janakiMandir.height}
-              aspectRatio="4 / 3"
-              sizes="(max-width: 900px) 100vw, 44vw"
+              aspectRatio="auto"
+              sizes="(max-width: 640px) 480px, 1080px"
+              objectPosition="center 42%"
               priority
             />
-            <PhotoFrame
-              className="hero-media__square"
-              src={photoSrc(PHOTOS.couple)}
-              srcSet={photoSrcSet(PHOTOS.couple)}
-              alt={PHOTOS.couple.alt}
-              width={PHOTOS.couple.width}
-              height={PHOTOS.couple.height}
-              aspectRatio="1 / 1"
-              sizes="(max-width: 900px) 78vw, 34vw"
-            />
           </div>
+        </div>
         </div>
       </div>
     </section>

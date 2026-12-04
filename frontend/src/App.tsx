@@ -5,12 +5,9 @@ import SupportPage from "./components/Donation";
 import SaurathMelaPage from "./components/Mela";
 import PanjikarPage from "./components/PanjikarPage";
 import RegistrationFlow from "./components/RegistrationFlow";
-import { Cta } from "./components/landing-page/Cta";
+import { Families } from "./components/landing-page/Families";
 import { Hero } from "./components/landing-page/Hero";
-import { HowItWorks } from "./components/landing-page/HowItWorks";
-import { Quotes } from "./components/landing-page/Quotes";
-import { Standards } from "./components/landing-page/Standards";
-import { Tradition } from "./components/landing-page/Tradition";
+import { Record } from "./components/landing-page/Record";
 import { ConcernRoute } from "./routes/ConcernRoute";
 import { ProposalRoute } from "./routes/ProposalRoute";
 import { PublicLayout } from "./routes/PublicLayout";
@@ -27,11 +24,8 @@ function LandingPage() {
   return (
     <>
       <Hero />
-      <Tradition />
-      <HowItWorks />
-      <Standards />
-      <Quotes />
-      <Cta />
+      <Record />
+      <Families />
     </>
   );
 }
