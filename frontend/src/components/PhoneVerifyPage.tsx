@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
+import { AuthShell } from "./AuthShell";
 import {
   changePhone,
   fetchMe,
@@ -9,31 +10,6 @@ import {
   verifyPhone,
 } from "../api/auth";
 
-const STYLES = `
-.vp-wrap { font-family: Georgia, "Times New Roman", serif; color: var(--ink); background: var(--paper); min-height: 100vh; padding: 64px 24px 80px; }
-.vp-card { max-width: 520px; margin: 0 auto; background: var(--paper); border: 1px solid var(--line); padding: 32px 28px; }
-.vp-kicker { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mango); }
-.vp-title { font-family: Georgia, "Times New Roman", serif; color: var(--sindoor); font-size: 24px; line-height: 1.25; margin: 0 0 10px; }
-.vp-help { font-size: 14px; line-height: 1.6; margin: 0 0 16px; }
-.vp-muted { color: var(--ink); opacity: 0.6; font-size: 13px; }
-.vp-field { margin-bottom: 16px; }
-.vp-field label { display: block; font-size: 13px; margin-bottom: 6px; opacity: 0.75; }
-.vp-field input, .vp-field select { width: 100%; box-sizing: border-box; border: 1px solid var(--line); background: var(--paper-alt); padding: 10px 12px; font-size: 14px; border-radius: 6px; color: var(--ink); }
-.vp-phone-row { display: flex; gap: 8px; }
-.vp-phone-row select { width: 128px; flex-shrink: 0; }
-.vp-btn { border: 1px solid var(--sindoor); background: var(--sindoor); color: var(--paper); padding: 10px 20px; font-size: 14px; cursor: pointer; }
-.vp-btn:disabled { background: var(--line); border-color: var(--line); cursor: not-allowed; }
-.vp-btn-ghost { background: transparent; color: var(--sindoor); border-color: var(--line); }
-.vp-otp { display: flex; gap: 8px; margin: 12px 0 20px; }
-.vp-otp input { width: 44px; height: 52px; text-align: center; font-size: 22px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper-alt); color: var(--ink); }
-.vp-error { color: #8f1d2c; font-size: 14px; margin: 0 0 12px; }
-.vp-ok { color: #2e6b34; font-size: 14px; margin: 0 0 12px; }
-.vp-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
-.vp-badges { display: flex; gap: 8px; margin: 0 0 16px; }
-.vp-badge { font-size: 12px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; }
-.vp-badge[data-on="true"] { border-color: var(--sindoor); color: var(--sindoor); }
-.vp-badge[data-on="false"] { opacity: 0.55; }
-`;
 
 // Indicative client list only — the server allow-list (PHONE_ALLOWED_COUNTRIES)
 // is authoritative; unsupported picks fail with a clear message.
@@ -220,30 +196,28 @@ export function PhoneVerifyPage() {
       : "Code expired — request a new one.";
 
   return (
-    <div className="vp-wrap">
-      <style>{STYLES}</style>
-      <main className="vp-card">
-        <p className="vp-kicker">Verify your phone</p>
-        <h1 className="vp-title">Secure your account</h1>
-        <div className="vp-badges" aria-label="Verification status">
-          <span className="vp-badge" data-on={String(!!emailVerified)}>
-            Email {emailVerified ? "✓ verified" : "… pending"}
-          </span>
-          <span className="vp-badge" data-on={String(!!phoneVerified)}>
-            Phone {phoneVerified ? "✓ verified" : "… pending"}
-          </span>
-        </div>
+    <AuthShell>
+      <p className="eyebrow">Verify your phone</p>
+      <h1 className="auth-title">Secure your account</h1>
+      <div className="vp-badges" aria-label="Verification status">
+        <span className="vp-badge" data-on={String(!!emailVerified)}>
+          Email {emailVerified ? "✓ verified" : "… pending"}
+        </span>
+        <span className="vp-badge" data-on={String(!!phoneVerified)}>
+          Phone {phoneVerified ? "✓ verified" : "… pending"}
+        </span>
+      </div>
 
         {step === "number" && (
           <>
-            <p className="vp-help">
+            <p className="auth-help">
               Enter the mobile number you control. We&apos;ll text you a 6-digit code
               (valid 5 minutes).
             </p>
-            {status === "error" && <p className="vp-error">{message}</p>}
-            <div className="vp-field">
+            {status === "error" && <p className="form-error">{message}</p>}
+            <div className="field">
               <label htmlFor="vp-country">Country</label>
-              <div className="vp-phone-row">
+              <div className="phone-row">
                 <select
                   id="vp-country"
                   value={country}
@@ -268,7 +242,7 @@ export function PhoneVerifyPage() {
             </div>
             <button
               type="button"
-              className="vp-btn"
+              className="btn-primary"
               disabled={status === "loading" || !national.trim()}
               onClick={() => void startWith(country, national.trim(), "sms")}
             >
@@ -279,15 +253,15 @@ export function PhoneVerifyPage() {
 
         {step === "code" && (
           <>
-            <p className="vp-help">
+            <p className="auth-help">
               Code sent{masked ? <> to <strong>{masked}</strong></> : ""}.{" "}
-              <span className="vp-muted">{expText}</span>
+              <span className="auth-help">{expText}</span>
             </p>
-            {status === "success" && <p className="vp-ok">{message}</p>}
-            {status === "error" && <p className="vp-error">{message}</p>}
-            {status === "idle" && message && <p className="vp-muted">{message}</p>}
+            {status === "success" && <p className="form-ok">{message}</p>}
+            {status === "error" && <p className="form-error">{message}</p>}
+            {status === "idle" && message && <p className="auth-help">{message}</p>}
             <form onSubmit={handleOtpSubmit}>
-              <div className="vp-otp" onPaste={handleOtpPaste}>
+              <div className="otp-row" onPaste={handleOtpPaste}>
                 {otp.map((d, i) => (
                   <input
                     key={i}
@@ -304,14 +278,14 @@ export function PhoneVerifyPage() {
                   />
                 ))}
               </div>
-              <button type="submit" className="vp-btn" disabled={otp.some((d) => !d)}>
+              <button type="submit" className="btn-primary" disabled={otp.some((d) => !d)}>
                 Verify code
               </button>
             </form>
-            <div className="vp-row">
+            <div className="auth-inline-actions">
               <button
                 type="button"
-                className="vp-btn vp-btn-ghost"
+                className="btn-quiet"
                 disabled={cooldown > 0}
                 onClick={() => void handleResend("sms")}
               >
@@ -319,7 +293,7 @@ export function PhoneVerifyPage() {
               </button>
               <button
                 type="button"
-                className="vp-btn vp-btn-ghost"
+                className="btn-quiet"
                 disabled={cooldown > 0}
                 onClick={() => void handleResend("voice")}
                 title="Receive the code by automated call"
@@ -328,7 +302,7 @@ export function PhoneVerifyPage() {
               </button>
               <button
                 type="button"
-                className="vp-btn vp-btn-ghost"
+                className="btn-quiet"
                 disabled={cooldown > 0}
                 onClick={() => void handleResend("whatsapp")}
                 title="Receive the code on WhatsApp"
@@ -336,10 +310,10 @@ export function PhoneVerifyPage() {
                 WhatsApp
               </button>
             </div>
-            <div className="vp-row">
+            <div className="auth-inline-actions">
               <button
                 type="button"
-                className="vp-btn vp-btn-ghost"
+                className="btn-quiet"
                 onClick={() => {
                   setStep("number");
                   setShowChange(false);
@@ -347,24 +321,24 @@ export function PhoneVerifyPage() {
               >
                 Change number
               </button>
-              <Link to="/" className="vp-muted">
+              <Link to="/" className="auth-help">
                 Back home
               </Link>
             </div>
-            <div className="vp-row">
+            <div className="auth-inline-actions">
               <button
                 type="button"
-                className="vp-btn vp-btn-ghost"
+                className="btn-quiet"
                 onClick={() => setShowChange((s) => !s)}
               >
                 Move to a new number (needs password)
               </button>
             </div>
             {showChange && (
-              <form onSubmit={handleChange} style={{ marginTop: 16 }}>
-                <div className="vp-field">
+              <form onSubmit={handleChange} className="auth-form">
+                <div className="field">
                   <label htmlFor="vp-new-country">New number</label>
-                  <div className="vp-phone-row">
+                  <div className="phone-row">
                     <select
                       id="vp-new-country"
                       value={newCountry}
@@ -384,7 +358,7 @@ export function PhoneVerifyPage() {
                     />
                   </div>
                 </div>
-                <div className="vp-field">
+                <div className="field">
                   <label htmlFor="vp-password">Current password</label>
                   <input
                     id="vp-password"
@@ -395,14 +369,13 @@ export function PhoneVerifyPage() {
                     required
                   />
                 </div>
-                <button type="submit" className="vp-btn">
+                <button type="submit" className="btn-primary">
                   Send code to new number
                 </button>
               </form>
             )}
           </>
         )}
-      </main>
-    </div>
+    </AuthShell>
   );
 }

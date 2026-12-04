@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ApiError } from "../api/client";
 import { submitRegistration, uploadCandidatePhoto } from "../api/registration";
 import {
@@ -238,7 +238,7 @@ const COPY: Record<LanguageCode, CopyStrings> = {
     candidate: {
       kicker: "About the candidate",
       title: "Now, a little about them",
-      help: "These details help the panjikar understand who they are looking for a match for.",
+      help: "These details help the panjikar understand who the candidate is, and what the family is looking for.",
       fullNameLabel: "Full name",
       casteLabel: "Caste / community",
       surnameLabel: "Surname",
@@ -268,7 +268,7 @@ const COPY: Record<LanguageCode, CopyStrings> = {
     preferences: {
       kicker: "What they're looking for",
       title: "A little about what they have in mind",
-      help: "Everything here is optional and used only to help the panjikari process find a thoughtful match — it's never shown to anyone else.",
+      help: "Everything here is optional and used only to help the panjikar find a thoughtful match. It is never shown to anyone else.",
       ageMinLabel: "Preferred age — from",
       ageMaxLabel: "Preferred age — to",
       preferredAgeBelowMinimum: "Preferred age must be 18 or above.",
@@ -780,6 +780,10 @@ export default function RegistrationFlow(): React.ReactElement {
   const t = COPY[language] || COPY.en;
   const step = STEP_ORDER[stepIndex];
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [stepIndex]);
+
   const goNext = () => {
     if (step === "lineage" && !lineage.gotra.trim()) return;
     setStepIndex((i) => Math.min(i + 1, STEP_ORDER.length - 1));
@@ -871,65 +875,92 @@ export default function RegistrationFlow(): React.ReactElement {
   };
 
   return (
-    <main className="container registration-page">
-      <p className="text-caption text-text/60 tracking-wider mb-2">{t.brand}</p>
-      <p className="text-caption text-text/60 mb-8">{t.stepLabels[step]}</p>
-      <div
-        className="registration-progress"
-        role="progressbar"
-        aria-label={t.stepLabels[step]}
-        aria-valuemin={1}
-        aria-valuemax={STEP_ORDER.length}
-        aria-valuenow={stepIndex + 1}
-        style={{ "--registration-progress": `${((stepIndex + 1) / STEP_ORDER.length) * 100}%` } as React.CSSProperties}
-      >
-        <span />
-      </div>
-      <div className="card max-w-[620px]">
-        {step === "language" && (
-          <LanguageStep language={language} setLanguage={setLanguage} t={t} onNext={goNext} />
-        )}
+    <main className="flow-page">
+      <div className="flow-shell">
+        <aside className="flow-rail" aria-label="Registration progress">
+          <p className="rail-label">{t.brand}</p>
+          <ol className="flow-steps">
+            {STEP_ORDER.map((id, index) => {
+              const current = index === stepIndex;
+              const done = index < stepIndex;
+              return (
+                <li
+                  key={id}
+                  className={
+                    current ? "flow-step flow-step--current" : done ? "flow-step flow-step--done" : "flow-step"
+                  }
+                  aria-current={current ? "step" : undefined}
+                >
+                  <span className="flow-step__index">
+                    {done ? "✓" : String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span>{t.stepLabels[id]}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </aside>
 
-        {step === "guardian" && (
-          <GuardianStep data={guardian} setData={setGuardian} t={t} onNext={goNext} onBack={goBack} />
-        )}
+        <div className="flow-main">
+          <div
+            className="flow-progress"
+            role="progressbar"
+            aria-label={t.stepLabels[step]}
+            aria-valuemin={1}
+            aria-valuemax={STEP_ORDER.length}
+            aria-valuenow={stepIndex + 1}
+            style={{ "--registration-progress": `${((stepIndex + 1) / STEP_ORDER.length) * 100}%` } as React.CSSProperties}
+          >
+            <span />
+          </div>
 
-        {step === "candidate" && (
-          <CandidateStep data={candidate} setData={setCandidate} t={t} showAgeError={forceAgeValidation} onNext={goNext} onBack={goBack} />
-        )}
+          <div className="flow-card">
+            {step === "language" && (
+              <LanguageStep language={language} setLanguage={setLanguage} t={t} onNext={goNext} />
+            )}
 
-        {step === "preferences" && (
-          <PreferencesStep data={preferences} setData={setPreferences} t={t} showAgeError={forceAgeValidation} onNext={goNext} onBack={goBack} />
-        )}
+            {step === "guardian" && (
+              <GuardianStep data={guardian} setData={setGuardian} t={t} onNext={goNext} onBack={goBack} />
+            )}
 
-        {step === "lineage" && (
-          <LineageStep
-            lineage={lineage}
-            t={t}
-            updateAncestor={updateAncestor}
-            addAncestor={addAncestor}
-            onGotraChange={setGotra}
-            onMoolGramChange={setMoolGram}
-            onNext={goNext}
-            onBack={goBack}
-          />
-        )}
+            {step === "candidate" && (
+              <CandidateStep data={candidate} setData={setCandidate} t={t} showAgeError={forceAgeValidation} onNext={goNext} onBack={goBack} />
+            )}
 
-        {step === "consent" && (
-          <ConsentStep
-            candidateName={candidate.fullName}
-            consent={consent}
-            setConsent={setConsent}
-            t={t}
-            canSubmit={canSubmitConsent}
-            submitting={submitting}
-            error={submitError}
-            onSubmit={handleFinalSubmit}
-            onBack={goBack}
-          />
-        )}
+            {step === "preferences" && (
+              <PreferencesStep data={preferences} setData={setPreferences} t={t} showAgeError={forceAgeValidation} onNext={goNext} onBack={goBack} />
+            )}
 
-        {step === "confirmation" && <ConfirmationStep registrationId={registrationId} t={t} />}
+            {step === "lineage" && (
+              <LineageStep
+                lineage={lineage}
+                t={t}
+                updateAncestor={updateAncestor}
+                addAncestor={addAncestor}
+                onGotraChange={setGotra}
+                onMoolGramChange={setMoolGram}
+                onNext={goNext}
+                onBack={goBack}
+              />
+            )}
+
+            {step === "consent" && (
+              <ConsentStep
+                candidateName={candidate.fullName}
+                consent={consent}
+                setConsent={setConsent}
+                t={t}
+                canSubmit={canSubmitConsent}
+                submitting={submitting}
+                error={submitError}
+                onSubmit={handleFinalSubmit}
+                onBack={goBack}
+              />
+            )}
+
+            {step === "confirmation" && <ConfirmationStep registrationId={registrationId} t={t} />}
+          </div>
+        </div>
       </div>
     </main>
   );
@@ -952,17 +983,17 @@ function LanguageStep({ language, setLanguage, t, onNext }: LanguageStepProps) {
   ];
   return (
     <section>
-      <h1 className="text-heading text-primary leading-tight mb-3">{t.language.title}</h1>
-      <p className="text-body leading-relaxed mb-8">{t.language.help}</p>
+      <h1 className="flow-title">{t.language.title}</h1>
+      <p className="flow-help">{t.language.help}</p>
 
-      <div className="flex flex-col gap-3 mb-8" role="radiogroup" aria-label="Language">
+      <div className="choice-stack" role="radiogroup" aria-label="Language">
         {options.map((opt) => (
           <button
             key={opt.code}
             type="button"
             role="radio"
             aria-checked={language === opt.code}
-            className={language === opt.code ? "btn-primary text-left" : "btn-outline text-left"}
+            className="choice-row"
             onClick={() => setLanguage(opt.code)}
           >
             {opt.label}
@@ -971,12 +1002,12 @@ function LanguageStep({ language, setLanguage, t, onNext }: LanguageStepProps) {
         ))}
       </div>
 
-      <div className="quote-block mb-8">
-        <p className="text-body font-semibold mb-1">{t.language.welcomeTitle}</p>
-        <p className="text-body leading-relaxed">{t.language.welcomeBody}</p>
+      <div className="flow-quote">
+        <p className="flow-quote__title">{t.language.welcomeTitle}</p>
+        <p className="flow-help flow-help--muted">{t.language.welcomeBody}</p>
       </div>
 
-      <div className="flex justify-end border-t border-border pt-6">
+      <div className="form-actions form-actions--end">
         <button type="button" className="btn-primary" onClick={onNext}>
           {t.common.continue}
         </button>
@@ -1005,9 +1036,9 @@ function GuardianStep({ data, setData, t, onNext, onBack }: GuardianStepProps) {
 
   return (
     <section>
-      <p className="text-caption text-text/60 tracking-wider mb-3">{t.guardian.kicker}</p>
-      <h1 className="text-heading text-primary leading-tight mb-3">{t.guardian.title}</h1>
-      <p className="text-body leading-relaxed mb-8">{t.guardian.help}</p>
+      <p className="eyebrow">{t.guardian.kicker}</p>
+      <h1 className="flow-title">{t.guardian.title}</h1>
+      <p className="flow-help">{t.guardian.help}</p>
 
       <div className="field">
         <label className="label">{t.guardian.nameLabel}</label>
@@ -1024,7 +1055,7 @@ function GuardianStep({ data, setData, t, onNext, onBack }: GuardianStepProps) {
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="form-grid">
         <div className="field">
           <label className="label">{t.guardian.villageLabel}</label>
           <input className="input" value={data.village} onChange={set("village")} />
@@ -1035,7 +1066,7 @@ function GuardianStep({ data, setData, t, onNext, onBack }: GuardianStepProps) {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="form-grid">
         <div className="field">
           <label className="label">{t.guardian.phoneLabel}</label>
           <input className="input" value={data.phone} onChange={set("phone")} placeholder={t.guardian.phonePlaceholder} />
@@ -1046,7 +1077,7 @@ function GuardianStep({ data, setData, t, onNext, onBack }: GuardianStepProps) {
         </div>
       </div>
 
-      <div className="flex justify-between items-center border-t border-border pt-6 mt-2">
+      <div className="form-actions form-actions--split">
         <button type="button" className="btn-outline" onClick={onBack}>{t.common.back}</button>
         <button type="button" className="btn-primary" disabled={!valid} onClick={onNext}>
           {t.common.continue}
@@ -1090,9 +1121,9 @@ function CandidateStep({ data, setData, t, showAgeError, onNext, onBack }: Candi
 
   return (
     <section>
-      <p className="text-caption text-text/60 tracking-wider mb-3">{t.candidate.kicker}</p>
-      <h1 className="text-heading text-primary leading-tight mb-3">{t.candidate.title}</h1>
-      <p className="text-body leading-relaxed mb-8">{t.candidate.help}</p>
+      <p className="eyebrow">{t.candidate.kicker}</p>
+      <h1 className="flow-title">{t.candidate.title}</h1>
+      <p className="flow-help">{t.candidate.help}</p>
 
       <div className="field">
         <label className="label">{t.candidate.fullNameLabel}</label>
@@ -1125,7 +1156,7 @@ function CandidateStep({ data, setData, t, showAgeError, onNext, onBack }: Candi
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="form-grid">
         <div className="field">
           <label className="label">{t.candidate.dobLabel}</label>
           <input
@@ -1150,7 +1181,7 @@ function CandidateStep({ data, setData, t, showAgeError, onNext, onBack }: Candi
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="form-grid">
         <div className="field">
           <label className="label">{t.candidate.educationLabel}</label>
           <input className="input" value={data.education} onChange={set("education")} />
@@ -1167,7 +1198,7 @@ function CandidateStep({ data, setData, t, showAgeError, onNext, onBack }: Candi
         t={t}
       />
 
-      <div className="flex justify-between items-center border-t border-border pt-6 mt-2">
+      <div className="form-actions form-actions--split">
         <button type="button" className="btn-outline" onClick={onBack}>{t.common.back}</button>
         <button
           type="button"
@@ -1218,13 +1249,12 @@ function PreferencesStep({ data, setData, t, showAgeError, onNext, onBack }: Pre
 
   return (
     <section>
-      <style>{STYLES}</style>
-      <p className="mh-kicker" data-accent="mango">{t.preferences.kicker}</p>
-      <h1 className="mh-title">{t.preferences.title}</h1>
-      <p className="mh-help">{t.preferences.help}</p>
+      <p className="eyebrow">{t.preferences.kicker}</p>
+      <h1 className="flow-title">{t.preferences.title}</h1>
+      <p className="flow-help">{t.preferences.help}</p>
 
-      <div className="mh-field-row">
-        <div className="mh-field">
+      <div className="form-grid">
+        <div className="field">
           <label htmlFor="preferredAgeMin">{t.preferences.ageMinLabel}</label>
           <input
             id="preferredAgeMin"
@@ -1243,7 +1273,7 @@ function PreferencesStep({ data, setData, t, showAgeError, onNext, onBack }: Pre
             </p>
           )}
         </div>
-        <div className="mh-field">
+        <div className="field">
           <label htmlFor="preferredAgeMax">{t.preferences.ageMaxLabel}</label>
           <input
             id="preferredAgeMax"
@@ -1267,19 +1297,19 @@ function PreferencesStep({ data, setData, t, showAgeError, onNext, onBack }: Pre
         <p className="field-hint text-primary">{t.preferences.preferredAgeRange}</p>
       )}
 
-      <div className="mh-field">
+      <div className="field">
         <label>{t.preferences.locationLabel}</label>
         <input value={data.location} onChange={set("location")} />
       </div>
 
-      <div className="mh-field">
+      <div className="field">
         <label>{t.preferences.educationLabel}</label>
         <input value={data.education} onChange={set("education")} />
       </div>
 
-      <p className="mh-help mh-help-muted">{t.preferences.optionalNote}</p>
+      <p className="flow-help flow-help--muted">{t.preferences.optionalNote}</p>
 
-      <div className="mh-field" style={{ marginTop: "20px" }}>
+      <div className="field" style={{ marginTop: "20px" }}>
         <label style={{ display: "flex", alignItems: "flex-start", gap: "10px", cursor: "pointer", opacity: 1 }}>
           <input
             type="checkbox"
@@ -1296,10 +1326,10 @@ function PreferencesStep({ data, setData, t, showAgeError, onNext, onBack }: Pre
         </label>
       </div>
 
-      <div className="mh-actions">
-        <button className="mh-btn mh-btn-ghost" onClick={onBack}>{t.common.back}</button>
+      <div className="form-actions form-actions--split">
+        <button type="button" className="btn-outline" onClick={onBack}>{t.common.back}</button>
         <button
-          className="mh-btn mh-btn-primary"
+          className="btn-primary"
           disabled={hasAgeErrors}
           onClick={goNextIfValid}
         >
@@ -1352,7 +1382,7 @@ function PhotoField({ photo, onChange, t }: PhotoFieldProps) {
           <img
             src={photo.dataUrl}
             alt={t.candidate.photoAltText}
-            className="h-36 w-28 rounded-lg object-cover"
+            className="photo-preview"
           />
           <div className="flex flex-col items-start gap-3 pt-1">
             <button type="button" className="btn-outline" onClick={() => inputRef.current?.click()}>
@@ -1397,11 +1427,11 @@ interface LineageStepProps {
 function LineageStep({ lineage, t, updateAncestor, addAncestor, onGotraChange, onMoolGramChange, onNext, onBack }: LineageStepProps) {
   return (
     <section>
-      <p className="text-caption text-text/60 tracking-wider mb-3">{t.lineage.kicker}</p>
-      <h1 className="text-heading text-primary leading-tight mb-3">{t.lineage.title}</h1>
-      <p className="text-body leading-relaxed mb-8">{t.lineage.help}</p>
+      <p className="eyebrow">{t.lineage.kicker}</p>
+      <h1 className="flow-title">{t.lineage.title}</h1>
+      <p className="flow-help">{t.lineage.help}</p>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="form-grid">
         <div className="field">
           <label className="label" htmlFor="lineageGotra">{t.lineage.gotraLabel}</label>
           <select
@@ -1448,7 +1478,7 @@ function LineageStep({ lineage, t, updateAncestor, addAncestor, onGotraChange, o
         onAdd={() => addAncestor("maternal")}
       />
 
-      <div className="flex justify-between items-center border-t border-border pt-6 mt-2">
+      <div className="form-actions form-actions--split">
         <button type="button" className="btn-outline" onClick={onBack}>{t.common.back}</button>
         <button
           type="button"
@@ -1473,8 +1503,8 @@ interface LineageTreeProps {
 
 function LineageTree({ title, entries, t, onChange, onAdd }: LineageTreeProps) {
   return (
-    <div className="mb-8">
-      <p className="text-body font-semibold mb-3">{title}</p>
+    <div className="lineage-tree">
+      <p className="lineage-tree__title">{title}</p>
       <ol className="flex flex-col">
         {entries.map((entry, idx) => (
           <li key={idx} className="field">
@@ -1521,16 +1551,16 @@ function ConsentStep({
   const name = candidateName || t.consent.defaultName;
   return (
     <section>
-      <p className="text-caption text-text/60 tracking-wider mb-3">{t.consent.kicker}</p>
-      <h1 className="text-heading text-primary leading-tight mb-3">{t.consent.titleFn(name)}</h1>
-      <p className="text-body leading-relaxed mb-8">{t.consent.helpFn(name)}</p>
+      <p className="eyebrow">{t.consent.kicker}</p>
+      <h1 className="flow-title">{t.consent.titleFn(name)}</h1>
+      <p className="flow-help">{t.consent.helpFn(name)}</p>
 
-      <div className="flex flex-col gap-3 mb-6" role="radiogroup" aria-label="Consent">
+      <div className="choice-stack choice-stack--tight" role="radiogroup" aria-label="Consent">
         <button
           type="button"
           role="radio"
           aria-checked={consent.choice === "agree"}
-          className={consent.choice === "agree" ? "btn-primary text-left" : "btn-outline text-left"}
+          className="choice-row"
           onClick={() => setConsent({ ...consent, choice: "agree" })}
         >
           {t.consent.agreeOption}
@@ -1539,7 +1569,7 @@ function ConsentStep({
           type="button"
           role="radio"
           aria-checked={consent.choice === "not-yet"}
-          className={consent.choice === "not-yet" ? "btn-primary text-left" : "btn-outline text-left"}
+          className="choice-row"
           onClick={() => setConsent({ ...consent, choice: "not-yet" })}
         >
           {t.consent.notYetOption}
@@ -1560,16 +1590,16 @@ function ConsentStep({
       )}
 
       {consent.choice === "not-yet" && (
-        <p className="text-body text-text/55 leading-relaxed mb-6">{t.consent.notYetHelp}</p>
+        <p className="flow-help flow-help--muted">{t.consent.notYetHelp}</p>
       )}
 
       {error && <p className="field-hint text-primary" role="alert">{error}</p>}
 
-      <div className="quote-block mb-6">
-        <p className="text-body leading-relaxed">{t.consent.photoConsentNote}</p>
+      <div className="flow-quote">
+        <p className="flow-help flow-help--muted">{t.consent.photoConsentNote}</p>
       </div>
 
-      <div className="flex justify-between items-center border-t border-border pt-6 mt-2">
+      <div className="form-actions form-actions--split">
         <button type="button" className="btn-outline" onClick={onBack}>{t.common.back}</button>
         <button
           type="button"
@@ -1592,138 +1622,21 @@ interface ConfirmationStepProps {
 function ConfirmationStep({ registrationId, t }: ConfirmationStepProps) {
   return (
     <section>
-      <p className="text-caption text-text/60 tracking-wider mb-3">{t.confirmation.kicker}</p>
-      <h1 className="text-heading text-primary leading-tight mb-3">{t.confirmation.title}</h1>
-      <p className="text-body leading-relaxed mb-6">{t.confirmation.help}</p>
+      <p className="eyebrow">{t.confirmation.kicker}</p>
+      <h1 className="flow-title">{t.confirmation.title}</h1>
+      <p className="flow-help">{t.confirmation.help}</p>
 
       {registrationId && (
-        <div className="card mb-6">
+        <div className="flow-ref">
           <span className="label">{t.confirmation.refLabel}</span>
-          <strong className="text-body text-primary">{registrationId}</strong>
+          <strong className="flow-ref__value">{registrationId}</strong>
         </div>
       )}
 
-      <p className="text-body text-text/55 leading-relaxed">{t.confirmation.footerHelp}</p>
+      <p className="flow-help flow-help--muted">{t.confirmation.footerHelp}</p>
     </section>
   );
 }
 
 // ---------------------------------------------------------------- Styles --
 
-const STYLES = `
-:root {
-  --sindoor: #7A1F2E;
-  --turmeric: #DD9A34;
-  --mango: #5B7A3A;
-  --ink: #3B2A1E;
-  --paper: #FDFBF8;
-  --paper-alt: #FDFBF8;
-  --line: #E7E1D8;
-}
-
-.mh-kicker {
-  margin: 0 0 6px;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.mh-kicker[data-accent="mango"] { color: var(--mango); }
-
-.mh-title {
-  font-family: Georgia, "Times New Roman", serif;
-  color: var(--sindoor);
-  font-size: 24px;
-  line-height: 1.25;
-  margin: 0 0 10px;
-}
-
-.mh-help {
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--ink);
-  margin: 0 0 24px;
-}
-.mh-help-muted {
-  color: var(--ink);
-  opacity: 0.6;
-  margin-bottom: 0;
-}
-
-.mh-field-row {
-  display: flex;
-  gap: 16px;
-}
-.mh-field-row .mh-field {
-  flex: 1;
-}
-
-.mh-field { margin-bottom: 20px; }
-.mh-field label {
-  display: block;
-  font-size: 13px;
-  margin-bottom: 6px;
-  color: var(--ink);
-  opacity: 0.75;
-}
-.mh-field input, .mh-field textarea {
-  width: 100%;
-  box-sizing: border-box;
-  border: 1px solid var(--line);
-  background: var(--paper-alt);
-  padding: 10px 12px;
-  font-size: 14px;
-  font-family: inherit;
-  color: var(--ink);
-  resize: vertical;
-}
-.mh-field input:focus, .mh-field textarea:focus {
-  outline: 2px solid color-mix(in srgb, var(--sindoor) 22%, transparent);
-  outline-offset: 1px;
-  border-color: var(--sindoor);
-}
-
-.mh-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 28px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-}
-
-.mh-btn {
-  border: 1px solid var(--ink);
-  background: transparent;
-  padding: 10px 20px;
-  font-size: 14px;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease,
-    border-color 0.15s ease, transform 0.15s ease;
-}
-.mh-btn:active {
-  transform: translateY(1px);
-}
-.mh-btn-primary {
-  background: var(--sindoor);
-  border-color: var(--sindoor);
-  color: var(--paper);
-}
-.mh-btn-primary:not(:disabled):hover {
-  background: #63182A;
-  border-color: #63182A;
-}
-.mh-btn-primary:disabled {
-  background: var(--line);
-  border-color: var(--line);
-  cursor: not-allowed;
-}
-.mh-btn-ghost {
-  border-color: var(--line);
-  color: #6b5d4d;
-  background: transparent;
-}
-.mh-btn-ghost:not(:disabled):hover {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-`;

@@ -1,61 +1,59 @@
 import { PhotoFrame } from "../PhotoFrame";
 import { PHOTOS, photoSrc, photoSrcSet } from "../../lib/photos";
 
-const corePrinciples = [
+const REFUSALS = [
   {
-    title: "Dowry-Free Commitment",
-    body: "Participation requires an irrevocable personal commitment to zero dowry or financial demands in any form. We treat the commercialization of marriage as an affront to our lineage.",
+    title: "No public profiles",
+    body: "There is nothing to search, like, or message. A family is seen only when a panjikar proposes an introduction.",
   },
   {
-    title: "Genealogical Authenticity",
-    body: "Every introduction rests upon verified panji lineage, honoring the ancient scientific prevention of close consanguinity across seven paternal and maternal degrees.",
+    title: "No dowry, in any form",
+    body: "A registration is refused if either family expects money, goods, or a vehicle. This is not negotiable.",
   },
   {
-    title: "Mutual Dignity",
-    body: "Both sides meet on equal terms as honored partners in community continuity, with decisions guided by mutual respect, temperament, and shared values.",
+    title: "No advertising",
+    body: "No commercial matchmaking fees, no sponsored profiles, and no sale of family data to anyone.",
+  },
+  {
+    title: "No shortcuts past the panji",
+    body: "A good photograph and a long list of degrees do not replace a verified record. The record is checked first.",
   },
 ];
 
 export function Standards() {
   return (
-    <section id="about" className="border-t border-border">
-      <div className="container grid max-w-255 items-start gap-12 py-16 md:grid-cols-[0.8fr_1.4fr] md:gap-16 md:py-24 lg:gap-20">
-        <div>
-          <p className="m-0 mb-5 flex items-center gap-3 font-sans text-[0.78rem] font-medium uppercase tracking-[0.14em] text-text/60 max-sm:text-[0.7rem]">
-            <span aria-hidden="true" className="inline-block h-px w-8 bg-secondary" />§ 03 — Core
-            Standards
-          </p>
-          <h2 className="m-0 font-medium tracking-[-0.01em] text-primary text-[clamp(1.8rem,3vw,2.4rem)] leading-[1.2]">
-            Our Unbending
-            <br />
-            Principles
-          </h2>
-          <div className="mt-10 max-w-[300px] max-md:max-w-[340px]">
+    <section id="standards" className="band band--dark">
+      <div className="shell">
+        <div className="refusal-grid">
+          <div>
+            <p className="rail-label rail-label--light">
+              <span className="rail-number">03</span> What we refuse
+            </p>
+            <h2 className="heading">The rules are short. They are also the point.</h2>
+            <ol className="refusal-list">
+              {REFUSALS.map((item, index) => (
+                <li key={item.title} className="refusal-row">
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <div>
+                    <h3>{item.title}</h3>
+                    <p>{item.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="refusal-media">
             <PhotoFrame
-              src={photoSrc(PHOTOS.saptapadi)}
-              srcSet={photoSrcSet(PHOTOS.saptapadi)}
-              alt={PHOTOS.saptapadi.alt}
-              width={PHOTOS.saptapadi.width}
-              height={PHOTOS.saptapadi.height}
-              aspectRatio="2/3"
-              sizes="(max-width: 768px) 80vw, 300px"
-              caption="Seven steps, one vow — the saptapadi."
+              src={photoSrc(PHOTOS.bride)}
+              srcSet={photoSrcSet(PHOTOS.bride)}
+              alt={PHOTOS.bride.alt}
+              width={PHOTOS.bride.width}
+              height={PHOTOS.bride.height}
+              aspectRatio="3 / 4"
+              sizes="(max-width: 900px) 100vw, 32vw"
             />
           </div>
-        </div>
-        <div className="flex flex-col">
-          {corePrinciples.map((item, i, arr) => (
-            <div
-              key={item.title}
-              className={
-                i < arr.length - 1 ? "mb-8 border-b border-border pb-8" : ""
-              }>
-              <h3 className="m-0 mb-2.5 text-[1.15rem] font-semibold leading-snug">
-                {item.title}
-              </h3>
-              <p className="m-0 leading-[1.7] text-text/80">{item.body}</p>
-            </div>
-          ))}
         </div>
       </div>
     </section>

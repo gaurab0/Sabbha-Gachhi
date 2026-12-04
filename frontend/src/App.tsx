@@ -8,11 +8,9 @@ import RegistrationFlow from "./components/RegistrationFlow";
 import { Cta } from "./components/landing-page/Cta";
 import { Hero } from "./components/landing-page/Hero";
 import { HowItWorks } from "./components/landing-page/HowItWorks";
-import { Privacy } from "./components/landing-page/Privacy";
 import { Quotes } from "./components/landing-page/Quotes";
 import { Standards } from "./components/landing-page/Standards";
 import { Tradition } from "./components/landing-page/Tradition";
-import { MithilaDivider } from "./components/MithilaDivider";
 import { ConcernRoute } from "./routes/ConcernRoute";
 import { ProposalRoute } from "./routes/ProposalRoute";
 import { PublicLayout } from "./routes/PublicLayout";
@@ -29,13 +27,10 @@ function LandingPage() {
   return (
     <>
       <Hero />
-      <MithilaDivider />
       <Tradition />
-      <Quotes />
       <HowItWorks />
       <Standards />
-      <MithilaDivider />
-      <Privacy />
+      <Quotes />
       <Cta />
     </>
   );
