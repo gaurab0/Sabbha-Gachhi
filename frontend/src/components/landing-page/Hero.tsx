@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
 import { PhotoFrame } from "../PhotoFrame";
 import { PHOTOS, photoSrc, photoSrcSet } from "../../lib/photos";
+import { useStartRegistration } from "../../lib/startRegistration";
 
 export function Hero() {
+  const startHref = useStartRegistration();
+
   return (
     <section className="home-hero" data-enter>
       <div className="wrap shell">
@@ -16,7 +19,7 @@ export function Hero() {
             family is introduced.
           </p>
           <div className="home-actions">
-            <Link to="/register" className="btn-primary">
+            <Link to={startHref} className="btn-primary">
               Start your registration
             </Link>
             <Link to="/about" className="btn-outline">
@@ -33,14 +36,14 @@ export function Hero() {
         <div className="home-hero__visual">
           <div className="home-hero__photo">
             <PhotoFrame
-              src={photoSrc(PHOTOS.janakiMandir)}
-              srcSet={photoSrcSet(PHOTOS.janakiMandir)}
-              alt={PHOTOS.janakiMandir.alt}
-              width={PHOTOS.janakiMandir.width}
-              height={PHOTOS.janakiMandir.height}
+              src={photoSrc(PHOTOS.haldiFamily)}
+              srcSet={photoSrcSet(PHOTOS.haldiFamily)}
+              alt={PHOTOS.haldiFamily.alt}
+              width={PHOTOS.haldiFamily.width}
+              height={PHOTOS.haldiFamily.height}
               aspectRatio="4 / 5"
               sizes="(max-width: 640px) 768px, 1080px"
-              objectPosition="center 42%"
+              objectPosition="center 30%"
               priority
             />
           </div>

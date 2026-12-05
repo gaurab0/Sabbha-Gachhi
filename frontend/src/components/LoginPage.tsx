@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { Navigate, useNavigate, useSearchParams, Link } from "react-router-dom";
+import { safeNext, verifyEmailHref } from "../lib/startRegistration";
 import { useAuth } from "../context/useAuth";
 import { AuthShell } from "./AuthShell";
 
 export function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const nextPath = safeNext(searchParams.get("next"));
+  const signupHref = nextPath ? `/signup?next=${encodeURIComponent(nextPath)}` : "/signup";
   const { isAuthenticated, login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,12 +23,8 @@ export function LoginPage() {
     setLoading(true);
     try {
       const verified = await login(email, password);
-      const requested = searchParams.get("next");
-      const next =
-        requested && requested.startsWith("/") && !requested.startsWith("//")
-          ? requested
-          : null;
-      navigate(verified ? next ?? "/" : "/verify-email", { replace: true });
+      const next = safeNext(searchParams.get("next"));
+      navigate(verified ? next ?? "/" : verifyEmailHref(next), { replace: true });
     } catch (err: any) {
       const body = err?.body as Record<string, string[]> | undefined;
       if (body?.email?.length) {
@@ -92,7 +91,7 @@ export function LoginPage() {
       </form>
 
       <p className="auth-switch">
-        No account yet? <Link to="/signup">Create one</Link>
+        No account yet? <Link to={signupHref}>Create one</Link>
       </p>
       <p className="auth-switch">
         <Link to="/status-check">Check a registration without logging in</Link>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { safeNext, verifyPhoneHref } from "../lib/startRegistration";
 import { useAuth } from "../context/useAuth";
 import { AuthShell } from "./AuthShell";
 import {
@@ -22,6 +23,7 @@ export function VerifyEmailPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const token = params.get("token");
+  const nextPath = safeNext(params.get("next"));
   const { emailVerified, setVerified } = useAuth();
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">(
     token ? "loading" : "idle"
@@ -67,7 +69,12 @@ export function VerifyEmailPage() {
         setPhoneRequired(needPhone);
         // Verification order is email, then phone.
         if (me.email_verified) {
-          navigate(me.phone_verified || !needPhone ? "/" : "/verify-phone", { replace: true });
+          navigate(
+            me.phone_verified || !needPhone
+              ? nextPath ?? "/"
+              : verifyPhoneHref(nextPath),
+            { replace: true }
+          );
         }
       })
       // 401 (logged out / expired session) still routes to login; any
@@ -78,7 +85,7 @@ export function VerifyEmailPage() {
           ? navigate("/login", { replace: true })
           : setMeError(true)
       );
-  }, [navigate, token, meRetry]);
+  }, [navigate, token, meRetry, nextPath]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -99,7 +106,11 @@ export function VerifyEmailPage() {
             : "Email verified. Welcome!"
         );
         setTimeout(
-          () => navigate(phoneRequired ? "/verify-phone" : "/", { replace: true }),
+          () =>
+            navigate(
+              phoneRequired ? verifyPhoneHref(nextPath) : nextPath ?? "/",
+              { replace: true }
+            ),
           1200
         );
       } catch (err: any) {
@@ -114,7 +125,7 @@ export function VerifyEmailPage() {
         );
       }
     },
-    [navigate, setVerified, phoneRequired]
+    [navigate, setVerified, phoneRequired, nextPath]
   );
 
   useEffect(() => {
@@ -205,7 +216,11 @@ export function VerifyEmailPage() {
           : "Email verified. Welcome!"
       );
       setTimeout(
-        () => navigate(phoneRequired ? "/verify-phone" : "/", { replace: true }),
+        () =>
+          navigate(
+            phoneRequired ? verifyPhoneHref(nextPath) : nextPath ?? "/",
+            { replace: true }
+          ),
         1200
       );
     } catch (err: any) {

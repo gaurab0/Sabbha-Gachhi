@@ -56,18 +56,27 @@ export function Process() {
         </p>
         </div>
 
-        <div className="process-photo">
-          <PhotoFrame
-            src={photoSrc(PHOTOS.saurathWide)}
-            srcSet={photoSrcSet(PHOTOS.saurathWide)}
-            alt={PHOTOS.saurathWide.alt}
-            width={PHOTOS.saurathWide.width}
-            height={PHOTOS.saurathWide.height}
-            aspectRatio="auto"
-            sizes="(max-width: 900px) 1200px, 1280px"
-            objectPosition="center 55%"
-            priority
-          />
+        <div className="process-place">
+          <div className="process-place__copy">
+            <p className="kicker">The introduction</p>
+            <p className="process-place__note">
+              The panjikar introduces the families only after both records are
+              clear. Either side may still decline, without giving a reason.
+            </p>
+          </div>
+          <div className="process-place__photo">
+            <PhotoFrame
+              src={photoSrc(PHOTOS.couple)}
+              srcSet={photoSrcSet(PHOTOS.couple)}
+              alt={PHOTOS.couple.alt}
+              width={PHOTOS.couple.width}
+              height={PHOTOS.couple.height}
+              aspectRatio="4 / 3"
+              sizes="(max-width: 700px) 100vw, 52vw"
+              objectPosition="center 30%"
+              priority
+            />
+          </div>
         </div>
       </div>
     </section>

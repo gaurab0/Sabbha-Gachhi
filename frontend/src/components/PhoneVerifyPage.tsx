@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { safeNext, verifyEmailHref } from "../lib/startRegistration";
 import { useAuth } from "../context/useAuth";
 import { AuthShell } from "./AuthShell";
 import {
@@ -31,6 +32,8 @@ const OTP_EXPIRY_SECONDS = 5 * 60;
 
 export function PhoneVerifyPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const nextPath = safeNext(searchParams.get("next"));
   const { emailVerified, phoneVerified, setPhoneVerified } = useAuth();
   const [step, setStep] = useState<"number" | "code">("number");
   const [country, setCountry] = useState("NP");
@@ -52,11 +55,11 @@ export function PhoneVerifyPage() {
     fetchMe()
       .then((me) => {
         if (!me.email_verified) {
-          navigate("/verify-email", { replace: true });
+          navigate(verifyEmailHref(nextPath), { replace: true });
           return;
         }
         if (me.phone_verified) {
-          navigate("/", { replace: true });
+          navigate(nextPath ?? "/", { replace: true });
           return;
         }
         if (me.phone_masked) {
@@ -65,7 +68,7 @@ export function PhoneVerifyPage() {
         }
       })
       .catch(() => navigate("/login", { replace: true }));
-  }, [navigate]);
+  }, [navigate, nextPath]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -116,7 +119,7 @@ export function PhoneVerifyPage() {
       setMasked(res.phone_masked);
       setStatus("success");
       setMessage("Phone verified. Taking you to the app…");
-      setTimeout(() => navigate("/", { replace: true }), 1200);
+      setTimeout(() => navigate(nextPath ?? "/", { replace: true }), 1200);
     } catch (err: any) {
       setStatus("error");
       const code = err?.body?.code as string | undefined;

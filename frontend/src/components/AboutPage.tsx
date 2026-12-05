@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useStartRegistration } from "../lib/startRegistration";
 import { PhotoFrame } from "./PhotoFrame";
 import { PHOTOS, photoSrc, photoSrcSet } from "../lib/photos";
 
@@ -68,6 +69,8 @@ const JOIN = [
 ];
 
 export default function AboutPage() {
+  const startHref = useStartRegistration();
+
   return (
     <div>
       <section className="page-intro">
@@ -178,7 +181,7 @@ export default function AboutPage() {
                   ))}
                 </ol>
                 <div className="hero-actions">
-                  <Link to="/register" className="btn-primary">
+                  <Link to={startHref} className="btn-primary">
                     Start your registration
                   </Link>
                   <Link to="/mela" className="btn-outline">

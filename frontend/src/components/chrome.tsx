@@ -4,6 +4,7 @@ import { DotsThree, House, MagnifyingGlass, MapPin, SealCheck, XIcon } from "@ph
 import { useAuth } from "../context/useAuth";
 import { PhotoFrame } from "./PhotoFrame";
 import { PHOTOS, photoSrc, photoSrcSet } from "../lib/photos";
+import { useStartRegistration } from "../lib/startRegistration";
 
 const NAV = [
   { to: "/about", label: "About" },
@@ -16,6 +17,7 @@ export function Navbar() {
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const { isAuthenticated, logout } = useAuth();
   const location = useLocation();
+  const startHref = useStartRegistration();
   const menuOpen = menuPath === location.pathname;
 
   useEffect(() => {
@@ -77,7 +79,7 @@ export function Navbar() {
                 <Link to="/login" className="nav-link nav-link--quiet">
                   Log in
                 </Link>
-                <Link to="/register" className="btn-primary btn-small">
+                <Link to={startHref} className="btn-primary btn-small">
                   Start your registration
                 </Link>
               </>
@@ -131,7 +133,7 @@ export function Navbar() {
                 )}
               </nav>
               <div className="nav-sheet__foot">
-                <Link to="/register" className="btn-primary" onClick={() => setMenuPath(null)}>
+                <Link to={startHref} className="btn-primary" onClick={() => setMenuPath(null)}>
                   Start your registration
                 </Link>
                 <p>
@@ -154,7 +156,7 @@ export function Navbar() {
           <span>Mela</span>
         </NavLink>
         <NavLink
-          to={primaryPath}
+          to={startHref}
           className={({ isActive }) =>
             `mobile-tabbar__item mobile-tabbar__primary${isActive || primaryActive ? " is-active" : ""}`
           }
@@ -210,6 +212,7 @@ export function Footer() {
   const { isAuthenticated, isStaff, logout } = useAuth();
   const { pathname } = useLocation();
   const isLanding = pathname === "/";
+  const startHref = useStartRegistration();
 
   return (
     <footer className={isLanding ? "public-footer closing" : "public-footer"}>
@@ -225,7 +228,7 @@ export function Footer() {
                 point.
               </p>
               <div className="home-actions">
-                <Link to="/register" className="btn-primary">
+                <Link to={startHref} className="btn-primary">
                   Start your registration
                 </Link>
                 <Link to="/status-check" className="btn-outline">
@@ -240,13 +243,15 @@ export function Footer() {
             </div>
             <div className="closing-media">
               <PhotoFrame
-                src={photoSrc(PHOTOS.couple)}
-                srcSet={photoSrcSet(PHOTOS.couple)}
-                alt={PHOTOS.couple.alt}
-                width={PHOTOS.couple.width}
-                height={PHOTOS.couple.height}
-                aspectRatio="auto"
-                sizes="(max-width: 900px) 100vw, 46vw"
+                src={photoSrc(PHOTOS.haldiRitual)}
+                srcSet={photoSrcSet(PHOTOS.haldiRitual)}
+                alt={PHOTOS.haldiRitual.alt}
+                width={PHOTOS.haldiRitual.width}
+                height={PHOTOS.haldiRitual.height}
+                aspectRatio="4 / 5"
+                sizes="(max-width: 700px) 100vw, 46vw"
+                objectPosition="center 30%"
+                priority
               />
             </div>
           </section>

@@ -1,10 +1,14 @@
 import { useState } from "react";
-import { Navigate, useNavigate, Link } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams, Link } from "react-router-dom";
+import { safeNext, verifyEmailHref } from "../lib/startRegistration";
 import { useAuth } from "../context/useAuth";
 import { AuthShell } from "./AuthShell";
 
 export function SignupPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const nextPath = safeNext(searchParams.get("next"));
+  const loginHref = nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : "/login";
   const { isAuthenticated, signup } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -19,7 +23,8 @@ export function SignupPage() {
     setLoading(true);
     try {
       const verified = await signup(email, password);
-      navigate(verified ? "/" : "/verify-email", { replace: true });
+      const next = safeNext(searchParams.get("next"));
+      navigate(verified ? next ?? "/" : verifyEmailHref(next), { replace: true });
     } catch (err: any) {
       const body = err?.body as Record<string, string[]> | undefined;
       if (body?.email?.length) {
@@ -88,7 +93,7 @@ export function SignupPage() {
       </form>
 
       <p className="auth-switch">
-        Already have an account? <Link to="/login">Log in</Link>
+        Already have an account? <Link to={loginHref}>Log in</Link>
       </p>
     </AuthShell>
   );

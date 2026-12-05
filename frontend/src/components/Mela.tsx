@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useStartRegistration } from "../lib/startRegistration";
 import { PhotoFrame } from "./PhotoFrame";
 import { PHOTOS, photoSrc, photoSrcSet } from "../lib/photos";
 
@@ -33,6 +34,8 @@ const EXPECT = [
 ];
 
 export default function SaurathMelaPage() {
+  const startHref = useStartRegistration();
+
   return (
     <div>
       <section className="page-intro">
@@ -139,7 +142,7 @@ export default function SaurathMelaPage() {
                 <Link to="/about" className="btn-outline">
                   Read the charter
                 </Link>
-                <Link to="/register" className="btn-primary">
+                <Link to={startHref} className="btn-primary">
                   Start your registration
                 </Link>
               </div>

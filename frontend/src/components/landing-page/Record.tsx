@@ -57,13 +57,15 @@ export function Record() {
 
         <div className="home-record__photo">
           <PhotoFrame
-            src={photoSrc(PHOTOS.haldiRitual)}
-            srcSet={photoSrcSet(PHOTOS.haldiRitual)}
-            alt={PHOTOS.haldiRitual.alt}
-            width={PHOTOS.haldiRitual.width}
-            height={PHOTOS.haldiRitual.height}
-            aspectRatio="auto"
+            src={photoSrc(PHOTOS.bride)}
+            srcSet={photoSrcSet(PHOTOS.bride)}
+            alt={PHOTOS.bride.alt}
+            width={PHOTOS.bride.width}
+            height={PHOTOS.bride.height}
+            aspectRatio="4 / 5"
+            objectPosition="center 30%"
             sizes="(max-width: 900px) 100vw, 46vw"
+            priority
           />
         </div>
       </div>

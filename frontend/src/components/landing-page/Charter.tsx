@@ -1,6 +1,4 @@
 import { useEffect } from "react";
-import { PhotoFrame } from "../PhotoFrame";
-import { PHOTOS, photoSrc, photoSrcSet } from "../../lib/photos";
 
 const RULES = [
   "No public profiles, search, likes, or direct messaging.",
@@ -32,27 +30,14 @@ export function Charter() {
           </h2>
         </div>
 
-        <div className="charter-band__side">
-          <ul className="charter-band__rules">
-            {RULES.map((rule, index) => (
-              <li key={rule}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                {rule}
-              </li>
-            ))}
-          </ul>
-          <div className="charter-band__photo">
-            <PhotoFrame
-              src={photoSrc(PHOTOS.bride)}
-              srcSet={photoSrcSet(PHOTOS.bride)}
-              alt={PHOTOS.bride.alt}
-              width={PHOTOS.bride.width}
-              height={PHOTOS.bride.height}
-              aspectRatio="4 / 3"
-              sizes="(max-width: 900px) 100vw, 1024px"
-            />
-          </div>
-        </div>
+        <ul className="charter-band__rules">
+          {RULES.map((rule, index) => (
+            <li key={rule}>
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              {rule}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
