@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { ListIcon, XIcon } from "@phosphor-icons/react";
+import { DotsThree, House, MagnifyingGlass, MapPin, SealCheck, XIcon } from "@phosphor-icons/react";
 import { useAuth } from "../context/useAuth";
 import { PhotoFrame } from "./PhotoFrame";
 import { PHOTOS, photoSrc, photoSrcSet } from "../lib/photos";
@@ -32,99 +32,158 @@ export function Navbar() {
     };
   }, [menuOpen]);
 
+  const tabClass = ({ isActive }: { isActive: boolean }) =>
+    `mobile-tabbar__item${isActive ? " is-active" : ""}`;
+  const statusPath = isAuthenticated ? "/status" : "/status-check";
+  const statusActive =
+    location.pathname === "/status" || location.pathname.startsWith("/status/") || location.pathname === "/status-check";
+  const primaryPath = "/register";
+  const primaryActive = location.pathname.startsWith(primaryPath);
+  const moreActive =
+    menuOpen ||
+    (!primaryActive &&
+      !statusActive &&
+      location.pathname !== "/" &&
+      location.pathname !== "/mela");
+
   return (
-    <header className="public-header">
-      <div className="wrap shell flex items-center justify-between gap-6">
-        <Link to="/" className="brand" aria-label="Sabha Gachhi, home">
-          <img src="/images/logo-128.png" alt="" width={36} height={36} />
-          <span className="brand__word">Sabha Gachhi</span>
-        </Link>
+    <>
+      <header className="public-header">
+        <div className="wrap shell flex items-center justify-between gap-6">
+          <Link to="/" className="brand" aria-label="Sabha Gachhi, home">
+            <img src="/images/logo-128.png" alt="" width={36} height={36} />
+            <span className="brand__word">Sabha Gachhi</span>
+          </Link>
 
-        <nav aria-label="Primary" className="nav-desktop">
-          {NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} className="nav-link">
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
+          <p className="header-locator" aria-hidden="true">
+            Saurath · Ashadh
+          </p>
 
-        <div className="nav-actions">
-          {isAuthenticated ? (
-            <button type="button" className="btn-outline btn-small" onClick={logout}>
-              Sign out
-            </button>
-          ) : (
-            <>
-              <Link to="/login" className="nav-link nav-link--quiet">
-                Log in
-              </Link>
-              <Link to="/register" className="btn-primary btn-small">
-                Start your registration
-              </Link>
-            </>
-          )}
+          <nav aria-label="Primary" className="nav-desktop">
+            {NAV.map((item) => (
+              <NavLink key={item.to} to={item.to} className="nav-link">
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="nav-actions">
+            {isAuthenticated ? (
+              <button type="button" className="btn-outline btn-small" onClick={logout}>
+                Sign out
+              </button>
+            ) : (
+              <>
+                <Link to="/login" className="nav-link nav-link--quiet">
+                  Log in
+                </Link>
+                <Link to="/register" className="btn-primary btn-small">
+                  Start your registration
+                </Link>
+              </>
+            )}
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMenuPath(menuOpen ? null : location.pathname)}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          className="nav-toggle"
-        >
-          {menuOpen ? <XIcon size={22} /> : <ListIcon size={22} />}
-        </button>
-      </div>
-
-      {menuOpen && (
-        <div id="mobile-menu" className="nav-sheet">
-          <div className="wrap shell nav-sheet__inner">
-            <p className="rail-label">Saurath panji tradition</p>
-            <nav aria-label="Mobile" className="nav-sheet__links">
-              {NAV.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
+        {menuOpen && (
+          <div id="mobile-menu" className="nav-sheet">
+            <div className="wrap shell nav-sheet__inner">
+              <div className="nav-sheet__top">
+                <p className="rail-label">Saurath panji tradition</p>
+                <button
+                  type="button"
+                  className="nav-sheet__close"
+                  onClick={() => setMenuPath(null)}
+                  aria-label="Close menu"
+                >
+                  <XIcon size={22} />
+                </button>
+              </div>
+              <nav aria-label="Mobile" className="nav-sheet__links">
+                {NAV.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    className="nav-sheet__link"
+                    onClick={() => setMenuPath(null)}
+                  >
+                    {item.label}
+                  </NavLink>
+                ))}
+                <Link
+                  to={isAuthenticated ? "/status" : "/login"}
                   className="nav-sheet__link"
                   onClick={() => setMenuPath(null)}
                 >
-                  {item.label}
-                </NavLink>
-              ))}
-              <Link
-                to={isAuthenticated ? "/status" : "/login"}
-                className="nav-sheet__link"
-                onClick={() => setMenuPath(null)}
-              >
-                {isAuthenticated ? "Your registration" : "Log in"}
-              </Link>
-              {isAuthenticated && (
-                <button
-                  type="button"
-                  className="nav-sheet__link nav-sheet__signout"
-                  onClick={() => {
-                    logout();
-                    setMenuPath(null);
-                  }}
-                >
-                  Sign out
-                </button>
-              )}
-            </nav>
-            <div className="nav-sheet__foot">
-              <Link to="/register" className="btn-primary" onClick={() => setMenuPath(null)}>
-                Start your registration
-              </Link>
-              <p>
-                Private, non-profit, and dowry-free. A panjikar reviews both
-                family records before any introduction.
-              </p>
+                  {isAuthenticated ? "Your registration" : "Log in"}
+                </Link>
+                {isAuthenticated && (
+                  <button
+                    type="button"
+                    className="nav-sheet__link nav-sheet__signout"
+                    onClick={() => {
+                      logout();
+                      setMenuPath(null);
+                    }}
+                  >
+                    Sign out
+                  </button>
+                )}
+              </nav>
+              <div className="nav-sheet__foot">
+                <Link to="/register" className="btn-primary" onClick={() => setMenuPath(null)}>
+                  Start your registration
+                </Link>
+                <p>
+                  Private, non-profit, and dowry-free. A panjikar reviews both
+                  family records before any introduction.
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-    </header>
+        )}
+      </header>
+
+      <nav className="mobile-tabbar" aria-label="Mobile">
+        <NavLink to="/" end className={tabClass}>
+          <House aria-hidden="true" />
+          <span>Home</span>
+        </NavLink>
+        <NavLink to="/mela" className={tabClass}>
+          <MapPin aria-hidden="true" />
+          <span>Mela</span>
+        </NavLink>
+        <NavLink
+          to={primaryPath}
+          className={({ isActive }) =>
+            `mobile-tabbar__item mobile-tabbar__primary${isActive || primaryActive ? " is-active" : ""}`
+          }
+        >
+          <SealCheck aria-hidden="true" />
+          <span>Register</span>
+        </NavLink>
+        <NavLink
+          to={statusPath}
+          className={({ isActive }) =>
+            `mobile-tabbar__item${isActive || statusActive ? " is-active" : ""}`
+          }
+        >
+          <MagnifyingGlass aria-hidden="true" />
+          <span>Status</span>
+        </NavLink>
+        <button
+          type="button"
+          className={`mobile-tabbar__item${moreActive ? " is-active" : ""}`}
+          onClick={() => setMenuPath(menuOpen ? null : location.pathname)}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          aria-label="More menu"
+        >
+          <DotsThree aria-hidden="true" />
+          <span>More</span>
+        </button>
+      </nav>
+    </>
   );
 }
 
