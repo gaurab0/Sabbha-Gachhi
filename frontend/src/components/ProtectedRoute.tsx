@@ -1,17 +1,25 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 
 /** Logged-in gate (unchanged behavior). */
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuth();
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  const location = useLocation();
+  if (!isAuthenticated) {
+    const next = encodeURIComponent(location.pathname + location.search);
+    return <Navigate to={`/login?next=${next}`} replace />;
+  }
   return <>{children}</>;
 }
 
 /** Verified-email gate for app pages. Unverified users only reach /verify-email. */
 export function VerifiedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, emailVerified } = useAuth();
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  const location = useLocation();
+  if (!isAuthenticated) {
+    const next = encodeURIComponent(location.pathname + location.search);
+    return <Navigate to={`/login?next=${next}`} replace />;
+  }
   if (emailVerified === null) {
     return <p style={{ padding: 32 }}>Checking verification…</p>;
   }
@@ -24,7 +32,11 @@ export function VerifiedRoute({ children }: { children: React.ReactNode }) {
  * phone_verification_required (phase-2 feature toggle). */
 export function FullyVerifiedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, emailVerified, phoneVerified, phoneVerificationRequired } = useAuth();
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  const location = useLocation();
+  if (!isAuthenticated) {
+    const next = encodeURIComponent(location.pathname + location.search);
+    return <Navigate to={`/login?next=${next}`} replace />;
+  }
   if (emailVerified === null || phoneVerified === null || phoneVerificationRequired === null) {
     return <p style={{ padding: 32 }}>Checking verification…</p>;
   }

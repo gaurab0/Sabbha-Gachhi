@@ -1,168 +1,155 @@
+import { Link } from "react-router-dom";
+import { useStartRegistration } from "../lib/startRegistration";
 import { PhotoFrame } from "./PhotoFrame";
 import { PHOTOS, photoSrc, photoSrcSet } from "../lib/photos";
 
-const melaDetails = [
+const ESSENTIALS = [
   {
     label: "What",
     value:
-      "Saurath Mela is a traditional gathering where Maithil families come together around the panji system and the customs of marriage.",
-  },
-  {
-    label: "Where",
-    value: "Saurath Sabha Gachhi, Madhubani, Bihar",
+      "An annual gathering of Maithil families around the panji, held at Saurath Sabha Gachhi in Madhubani district, Bihar.",
   },
   {
     label: "When",
     value:
-      "Traditionally held annually during the Hindu month of Ashadh. Dates vary each year according to the calendar.",
+      "Traditionally during the Hindu month of Ashadh. The exact dates shift with the calendar each year.",
+  },
+  {
+    label: "Who",
+    value:
+      "Families and their panjikars. There is no need to register online before attending in person.",
+  },
+  {
+    label: "Cost",
+    value:
+      "There is no entry fee. Sabha Gachhi does not sell anything at the mela.",
   },
 ];
 
-const thingsToKnow = [
-  "Families traditionally attend together and consult panjikars regarding lineage and marriage eligibility.",
-  "The gathering is rooted in the panji tradition, where genealogical records have been maintained and consulted across generations.",
-  "There is no requirement to register online in order to attend the mela in person.",
-  "Families are encouraged to take their time, ask questions, and follow their own family customs.",
+const EXPECT = [
+  "Come with your family if that is your custom. Decisions are usually made together.",
+  "Bring the details you already know: gotra, mool gram, and the names of the paternal and maternal lines.",
+  "Speak to the panjikar who keeps your family's record. If you do not know who that is, ask at the gathering.",
+  "Take your time. The mela is busy, but no family is expected to decide on the spot.",
 ];
 
 export default function SaurathMelaPage() {
+  const startHref = useStartRegistration();
+
   return (
-    <main>
-      <section className="container py-16">
-        <p className="text-caption text-text/60 tracking-wider mb-4">An annual tradition</p>
-        <h1 className="text-heading sm:text-display text-primary leading-tight mb-6">
-          The Saurath Mela
-        </h1>
-        <p className="text-body max-w-[620px] leading-relaxed">
-          For generations, families have gathered at Saurath Sabha Gachhi
-          to meet, consult the panjikars, and continue a tradition rooted
-          in Maithil genealogy and community.
-        </p>
-        <div className="mt-10 max-w-[860px]">
-          <PhotoFrame
-            src={photoSrc(PHOTOS.heroMandap)}
-            srcSet={photoSrcSet(PHOTOS.heroMandap)}
-            alt={PHOTOS.heroMandap.alt}
-            width={PHOTOS.heroMandap.width}
-            height={PHOTOS.heroMandap.height}
-            aspectRatio="16/9"
-            priority
-            sizes="(max-width: 768px) 100vw, 860px"
-            caption="The gachhi at Saurath — families gathering as they have for centuries."
-          />
+    <div>
+      <section className="page-intro">
+        <div className="wrap shell">
+          <div className="mela-heading">
+            <div>
+              <p className="rail-label">Saurath, Madhubani</p>
+              <h1 className="display">The Saurath Mela</h1>
+            </div>
+            <p className="mela-month">Ashadh</p>
+          </div>
+          <p className="lede">
+            Once a year, Maithil families gather at Saurath to meet the
+            panjikars, open the records, and continue a custom that predates
+            the matrimony platform.
+          </p>
         </div>
       </section>
 
-      <section className="border-t border-border py-16">
-        <div className="container">
-          <p className="text-caption text-text/60 tracking-wider mb-4">About the gathering</p>
-          <h2 className="text-heading text-primary leading-tight mb-6">
-            A place where families have gathered for generations
-          </h2>
-          <div className="max-w-[620px] text-body leading-relaxed">
-            <p>
-              Saurath, near Madhubani in Bihar, is traditionally associated
-              with the annual Sabha Gachhi gathering of Maithil families.
-              The mela has long been connected with the panjikars and the
-              careful keeping and consultation of genealogical records.
-            </p>
-            <p className="mt-5">
-              Families who continue to observe this tradition may visit in
-              person, meet with panjikars, and discuss family lineage and
-              marriage customs in the manner followed by their families.
-            </p>
-            <p className="mt-5">
-              The gathering is not a marketplace for matches. It is a
-              community tradition, and for many families it remains a quiet
-              opportunity to reconnect with a practice carried across
-              generations.
-            </p>
-          </div>
-          <div className="quote-block mt-10 max-w-[620px]">
-            <p className="text-heading text-primary mb-3">
-              “The panji is not simply a record of names. It carries the
-              memory of families across generations.”
-            </p>
-            <p className="text-body leading-relaxed">
-              The mela and panji tradition have historically placed importance
-              on knowing one's lineage before marriage.
-            </p>
-          </div>
-          <div className="mt-10 max-w-[620px]">
-            <PhotoFrame
-              src={photoSrc(PHOTOS.hastamelap)}
-              srcSet={photoSrcSet(PHOTOS.hastamelap)}
-              alt={PHOTOS.hastamelap.alt}
-              width={PHOTOS.hastamelap.width}
-              height={PHOTOS.hastamelap.height}
-              aspectRatio="4/3"
-              sizes="(max-width: 768px) 100vw, 620px"
-              caption="Lineage consulted, hands joined."
-            />
-          </div>
-        </div>
-      </section>
+      <div className="wrap shell">
+        <PhotoFrame
+          src={photoSrc(PHOTOS.saurathWide)}
+          srcSet={photoSrcSet(PHOTOS.saurathWide)}
+          alt={PHOTOS.saurathWide.alt}
+          width={PHOTOS.saurathWide.width}
+          height={PHOTOS.saurathWide.height}
+          aspectRatio="2.35 / 1"
+          sizes="(max-width: 1320px) 100vw, 1320px"
+        />
+      </div>
 
-      <section className="border-t border-border py-16">
-        <div className="container">
-          <p className="text-caption text-text/60 tracking-wider mb-4">Planning a visit</p>
-          <h2 className="text-heading text-primary mb-8">The essentials</h2>
-          <dl className="flex flex-col gap-7 max-w-[620px]">
-            {melaDetails.map((detail) => (
-              <div key={detail.label}>
-                <dt className="text-caption text-text/60 tracking-wider mb-2">{detail.label}</dt>
-                <dd className="text-body leading-relaxed">{detail.value}</dd>
+      <section className="band rule-top">
+        <div className="wrap shell">
+          <div className="editorial">
+            <div className="rail">
+              <p className="rail-label">
+                <span className="rail-number">01</span> The gathering
+              </p>
+            </div>
+            <div className="main-col">
+              <h2 className="heading">A place to sit with a panjikar.</h2>
+              <div className="prose">
+                <p>
+                  Saurath, near Madhubani, has long been associated with the
+                  Sabha Gachhi gathering. Families come to consult the
+                  panjikars and to discuss lineage and marriage in the manner
+                  their own families have followed.
+                </p>
+                <p>
+                  Families sit with a panjikar, open a record, and ask
+                  questions. For many, it is the one time in the year they meet
+                  relatives and neighbours from other villages.
+                </p>
               </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      <section className="border-t border-border py-16">
-        <div className="container">
-          <p className="text-caption text-text/60 tracking-wider mb-4">For families attending</p>
-          <h2 className="text-heading text-primary mb-4">What to expect</h2>
-          <p className="text-body max-w-[620px] leading-relaxed mb-8">
-            The mela can be busy, but families need not approach it as a
-            hurried process. Take the time to speak with the appropriate
-            panjikar and understand the information being discussed.
-          </p>
-          <ol className="flex flex-col gap-7">
-            {thingsToKnow.map((item, i) => (
-              <li key={item} className="flex gap-5 items-start">
-                <span className="step-number">{i + 1}</span>
-                <p className="text-body leading-relaxed">{item}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-12 max-w-[860px]">
-            <PhotoFrame
-              src={photoSrc(PHOTOS.havan)}
-              srcSet={photoSrcSet(PHOTOS.havan)}
-              alt={PHOTOS.havan.alt}
-              width={PHOTOS.havan.width}
-              height={PHOTOS.havan.height}
-              aspectRatio="21/9"
-              sizes="(max-width: 768px) 100vw, 860px"
-              caption="A quiet place to listen, consult, and preserve a living tradition."
-            />
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="border-t border-border py-16">
-        <div className="container">
-          <p className="text-caption text-text/60 tracking-wider mb-4">A living tradition</p>
-          <h2 className="text-heading text-primary leading-tight mb-4">
-            Come with patience, curiosity, and respect
-          </h2>
-          <p className="text-body max-w-[620px] leading-relaxed">
-            Every family approaches marriage and genealogy differently. The
-            mela is a place to listen, consult, and preserve a tradition in a
-            way that remains meaningful to families today.
-          </p>
+      <section className="band rule-top">
+        <div className="wrap shell">
+          <div className="editorial">
+            <div className="rail">
+              <p className="rail-label">
+                <span className="rail-number">02</span> Essentials
+              </p>
+            </div>
+            <div className="main-col">
+              <h2 className="heading">Before you go.</h2>
+              <dl className="definition-list">
+                {ESSENTIALS.map((item) => (
+                  <div key={item.label}>
+                    <dt>{item.label}</dt>
+                    <dd>{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
         </div>
       </section>
-    </main>
+
+      <section className="band rule-top">
+        <div className="wrap shell">
+          <div className="editorial">
+            <div className="rail">
+              <p className="rail-label">
+                <span className="rail-number">03</span> At the mela
+              </p>
+            </div>
+            <div className="main-col">
+              <h2 className="heading">Slowly, and in person.</h2>
+              <ol className="page-list">
+                {EXPECT.map((item, index) => (
+                  <li key={item}>
+                    <span className="page-list__index">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <p>{item}</p>
+                  </li>
+                ))}
+              </ol>
+              <div className="hero-actions">
+                <Link to="/about" className="btn-outline">
+                  Read the charter
+                </Link>
+                <Link to={startHref} className="btn-primary">
+                  Start your registration
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }

@@ -5,14 +5,10 @@ import SupportPage from "./components/Donation";
 import SaurathMelaPage from "./components/Mela";
 import PanjikarPage from "./components/PanjikarPage";
 import RegistrationFlow from "./components/RegistrationFlow";
-import { Cta } from "./components/landing-page/Cta";
 import { Hero } from "./components/landing-page/Hero";
-import { HowItWorks } from "./components/landing-page/HowItWorks";
-import { Privacy } from "./components/landing-page/Privacy";
-import { Quotes } from "./components/landing-page/Quotes";
-import { Standards } from "./components/landing-page/Standards";
-import { Tradition } from "./components/landing-page/Tradition";
-import { MithilaDivider } from "./components/MithilaDivider";
+import { Record } from "./components/landing-page/Record";
+import { Process } from "./components/landing-page/Process";
+import { Charter } from "./components/landing-page/Charter";
 import { ConcernRoute } from "./routes/ConcernRoute";
 import { ProposalRoute } from "./routes/ProposalRoute";
 import { PublicLayout } from "./routes/PublicLayout";
@@ -29,14 +25,9 @@ function LandingPage() {
   return (
     <>
       <Hero />
-      <MithilaDivider />
-      <Tradition />
-      <Quotes />
-      <HowItWorks />
-      <Standards />
-      <MithilaDivider />
-      <Privacy />
-      <Cta />
+      <Record />
+      <Process />
+      <Charter />
     </>
   );
 }

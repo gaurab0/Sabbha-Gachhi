@@ -140,10 +140,10 @@ export default function MatchDetailsModal({
 
   return (
     <Modal labelledBy="match-details-title" onClose={onClose}>
-      <div className="flex items-start justify-between gap-4 mb-4">
+      <div className="modal-head">
         <div>
-          <p className="text-caption text-text/60 tracking-wider mb-1">Proposed match</p>
-          <h2 id="match-details-title" className="text-heading text-primary">
+          <p className="eyebrow">Proposed match</p>
+          <h2 id="match-details-title" className="modal-title">
             {summary.shared_by_panjikar ? `Shared by ${summary.shared_by_panjikar}` : 'Shared by your panjikar'}
           </h2>
         </div>
@@ -151,17 +151,17 @@ export default function MatchDetailsModal({
           type="button"
           onClick={onClose}
           aria-label="Close details"
-          className="border border-border text-text/70 px-3 py-1 text-sm shrink-0"
+          className="modal-close"
         >
           ✕
         </button>
       </div>
 
       {/* Photo: skeleton while loading, avatar fallback, enlarge on click. */}
-      <div className="flex justify-center mb-6">
+      <div className="modal-photo">
         {contactLoading ? (
           <div
-            className="w-36 h-44 rounded-lg bg-border/60 animate-pulse"
+            className="photo-skeleton"
             role="status"
             aria-label="Loading photo"
           />
@@ -169,12 +169,12 @@ export default function MatchDetailsModal({
           <button
             type="button"
             onClick={() => setEnlarged(true)}
-            className="relative p-0 border-0 bg-transparent cursor-zoom-in"
+            className="photo-zoom"
             aria-label="Enlarge candidate photo"
           >
             {!imgLoaded && (
               <span
-                className="absolute inset-0 rounded-lg bg-border/60 animate-pulse"
+                className="photo-skeleton photo-skeleton--overlay"
                 role="status"
                 aria-label="Loading photo"
               />
@@ -185,12 +185,12 @@ export default function MatchDetailsModal({
               loading="lazy"
               onLoad={() => setImgLoaded(true)}
               onError={() => setPhotoFailed(true)}
-              className={`w-36 h-44 object-cover rounded-lg border border-border transition-opacity duration-200 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+              className={imgLoaded ? "photo-thumb" : "photo-thumb photo-thumb--loading"}
             />
           </button>
         ) : (
           <div
-            className="w-36 h-44 rounded-lg border border-border bg-bg flex flex-col items-center justify-center gap-2 text-text/40"
+            className="photo-placeholder"
             role="img"
             aria-label="No photo provided — placeholder avatar"
           >
@@ -198,20 +198,20 @@ export default function MatchDetailsModal({
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5" />
             </svg>
-            <span className="text-caption">No photo</span>
+            <span>No photo</span>
           </div>
         )}
       </div>
 
       {enlarged && showPhoto && (
         <div
-          className="fixed inset-0 z-[60] bg-text/60 flex items-center justify-center p-4"
+          className="photo-lightbox"
           role="presentation"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setEnlarged(false)
           }}
         >
-          <div className="relative bg-bg border border-border p-3 max-w-full">
+          <div className="photo-lightbox__panel">
             <img
               src={photoSrc}
               alt="Photo of proposed match, enlarged"
@@ -221,7 +221,7 @@ export default function MatchDetailsModal({
               type="button"
               onClick={() => setEnlarged(false)}
               aria-label="Close enlarged photo"
-              className="absolute -top-3 -right-3 bg-primary text-bg rounded-full w-8 h-8 text-sm"
+              className="photo-lightbox__close"
             >
               ✕
             </button>
@@ -229,7 +229,7 @@ export default function MatchDetailsModal({
         </div>
       )}
 
-      <ul className="text-body leading-relaxed list-disc pl-5 mb-6">
+      <ul className="modal-facts">
         {proposal.shared_details.map((line, i) => (
           <li key={i}>{line}</li>
         ))}
@@ -237,19 +237,19 @@ export default function MatchDetailsModal({
 
 
       {/* Contact: photo is available immediately; email/phone unlock once both families accept. */}
-      <div className="border border-border px-5 py-4 mb-4">
-        <p className="text-caption text-text/60 tracking-wider mb-3">Contact details</p>
+      <div className="modal-box">
+        <p className="modal-box__label">Contact details</p>
         {contactLoading ? (
-          <div className="space-y-3" role="status" aria-label="Loading contact details">
-            <div className="h-4 bg-border/60 rounded animate-pulse" />
-            <div className="h-4 bg-border/60 rounded animate-pulse" />
+          <div className="modal-skeleton" role="status" aria-label="Loading contact details">
+            <div className="photo-skeleton photo-skeleton--line" />
+            <div className="photo-skeleton photo-skeleton--line" />
           </div>
         ) : contactError && !contact ? (
           <div>
-            <p className="text-body text-text/70 mb-3">
+            <p className="modal-muted">
               Couldn't load contact details. Check your connection and try again.
             </p>
-            <button type="button" className="btn-outline text-sm" onClick={() => void loadContact()}>
+            <button type="button" className="btn-outline" onClick={() => void loadContact()}>
               Retry
             </button>
           </div>
@@ -270,7 +270,7 @@ export default function MatchDetailsModal({
               onCopy={() => contact?.phone && void handleCopy('phone', contact.phone)}
             />
             {proposal.state !== 'both_accepted' && (
-              <p className="text-caption text-text/60 mt-3">
+              <p className="modal-muted modal-muted--small">
                 {proposal.state === 'waiting_you'
                   ? 'Full contact details will be shared once both families accept.'
                   : proposal.state === 'waiting_other'
@@ -279,7 +279,7 @@ export default function MatchDetailsModal({
               </p>
             )}
             {proposal.state === 'both_accepted' && (
-              <p className="text-caption text-text/60 mt-3">
+              <p className="modal-muted modal-muted--small">
                 Please keep these details private and use them respectfully.
               </p>
             )}
@@ -287,23 +287,23 @@ export default function MatchDetailsModal({
         )}
       </div>
 
-      <div className="flex items-center justify-between mb-4">
-        <span className="text-body text-text/70 text-sm">
+      <div className="modal-state">
+        <span>
           {STATE_LABEL[proposal.state] ?? proposal.state}
         </span>
       </div>
 
       {respondError && (
-        <p className="text-body text-sm mb-4" role="alert">
+        <p className="form-error" role="alert">
           That didn't go through. Check your connection and try again.
         </p>
       )}
 
       {proposal.state === 'waiting_you' && !confirmingDecline && (
-        <div className="flex gap-3 justify-end">
+        <div className="modal-actions">
           <button
             type="button"
-            className="btn-outline text-sm"
+            className="btn-outline"
             onClick={() => setConfirmingDecline(true)}
             disabled={working}
           >
@@ -311,7 +311,7 @@ export default function MatchDetailsModal({
           </button>
           <button
             type="button"
-            className="btn-primary text-sm"
+            className="btn-primary"
             onClick={() => void doRespond('accept')}
             disabled={working}
           >
@@ -321,15 +321,15 @@ export default function MatchDetailsModal({
       )}
 
       {proposal.state === 'waiting_you' && confirmingDecline && (
-        <div className="border border-border px-5 py-4">
-          <p className="text-body mb-4">
+        <div className="letter-confirm">
+          <p>
             This will decline the proposal. The other family will only be told
-            that it did not move forward — nothing more.
+            that it did not move forward. Nothing more.
           </p>
-          <div className="flex gap-3 justify-end">
+          <div className="modal-actions">
             <button
               type="button"
-              className="border border-border text-text/70 px-5 py-2 text-sm"
+              className="btn-quiet"
               onClick={() => setConfirmingDecline(false)}
               disabled={working}
             >
@@ -337,7 +337,7 @@ export default function MatchDetailsModal({
             </button>
             <button
               type="button"
-              className="btn-primary text-sm"
+              className="btn-primary"
               onClick={() => void doRespond('decline')}
               disabled={working}
             >
@@ -365,19 +365,19 @@ function ContactRow({
 }) {
   if (!value) {
     return (
-      <div className="flex items-center justify-between py-2 border-b border-border last:border-b-0">
-        <span className="text-body text-text/60">{label}</span>
-        <span className="text-body text-text/60 text-sm">Not provided</span>
+      <div className="contact-row">
+        <span className="contact-row__label">{label}</span>
+        <span className="contact-row__value contact-row__value--muted">Not provided</span>
       </div>
     )
   }
   return (
-    <div className="flex items-center justify-between gap-3 py-2 border-b border-border last:border-b-0">
-      <span className="text-body text-text/60 shrink-0">{label}</span>
-      <span className="flex items-center gap-2 min-w-0">
+    <div className="contact-row">
+      <span className="contact-row__label">{label}</span>
+      <span className="contact-row__value">
         <a
           href={`${hrefPrefix}${value}`}
-          className="text-body text-sm break-all"
+          className="contact-row__link"
         >
           {value}
         </a>
@@ -385,7 +385,7 @@ function ContactRow({
           type="button"
           onClick={onCopy}
           aria-label={`Copy ${label.toLowerCase()}`}
-          className="border border-border text-text/70 px-2 py-1 text-xs shrink-0"
+          className="contact-row__copy"
         >
           {copied ? 'Copied' : 'Copy'}
         </button>

@@ -70,21 +70,21 @@ export default function Modal({ labelledBy, onClose, children }: ModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-y-auto"
+      className="modal-overlay"
       role="presentation"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="fixed inset-0 bg-text/40" aria-hidden="true" />
-      <div className="relative min-h-full flex items-start sm:items-center justify-center p-4 sm:p-8">
+      <div className="modal-backdrop" aria-hidden="true" />
+      <div className="modal-position">
         <div
           ref={panelRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby={labelledBy}
           tabIndex={-1}
-          className="relative w-full max-w-[560px] bg-bg border border-border px-5 py-6 sm:px-8 sm:py-8 outline-none"
+          className="modal-panel"
           onMouseDown={(e) => e.stopPropagation()}
         >
           {children}

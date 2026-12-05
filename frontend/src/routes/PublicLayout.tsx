@@ -4,8 +4,13 @@ import { Footer, Navbar } from "../components/chrome";
 export function PublicLayout() {
   return (
     <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <Navbar />
-      <Outlet />
+      <main id="main" tabIndex={-1}>
+        <Outlet />
+      </main>
       <Footer />
     </>
   );

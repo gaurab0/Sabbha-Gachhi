@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { safeNext, verifyPhoneHref } from "../lib/startRegistration";
 import { useAuth } from "../context/useAuth";
+import { AuthShell } from "./AuthShell";
 import {
   changeEmail,
   fetchMe,
@@ -8,25 +10,6 @@ import {
   verifyEmail,
 } from "../api/auth";
 
-const STYLES = `
-.ve-wrap { font-family: Georgia, "Times New Roman", serif; color: var(--ink); background: var(--paper); min-height: 100vh; padding: 64px 24px 80px; }
-.ve-card { max-width: 520px; margin: 0 auto; background: var(--paper); border: 1px solid var(--line); padding: 32px 28px; }
-.ve-kicker { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mango); }
-.ve-title { font-family: Georgia, "Times New Roman", serif; color: var(--sindoor); font-size: 24px; line-height: 1.25; margin: 0 0 10px; }
-.ve-help { font-size: 14px; line-height: 1.6; margin: 0 0 16px; }
-.ve-muted { color: var(--ink); opacity: 0.6; font-size: 13px; }
-.ve-field { margin-bottom: 16px; }
-.ve-field label { display: block; font-size: 13px; margin-bottom: 6px; opacity: 0.75; }
-.ve-field input { width: 100%; box-sizing: border-box; border: 1px solid var(--line); background: var(--paper-alt); padding: 10px 12px; font-size: 14px; border-radius: 6px; color: var(--ink); }
-.ve-btn { border: 1px solid var(--sindoor); background: var(--sindoor); color: var(--paper); padding: 10px 20px; font-size: 14px; cursor: pointer; }
-.ve-btn:disabled { background: var(--line); border-color: var(--line); cursor: not-allowed; }
-.ve-btn-ghost { background: transparent; color: var(--sindoor); border-color: var(--line); }
-.ve-otp { display: flex; gap: 8px; margin: 12px 0 20px; }
-.ve-otp input { width: 44px; height: 52px; text-align: center; font-size: 22px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper-alt); color: var(--ink); }
-.ve-error { color: #8f1d2c; font-size: 14px; margin: 0 0 12px; }
-.ve-ok { color: #2e6b34; font-size: 14px; margin: 0 0 12px; }
-.ve-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
-`;
 
 const RESEND_COOLDOWN = 60;
 
@@ -40,6 +23,7 @@ export function VerifyEmailPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const token = params.get("token");
+  const nextPath = safeNext(params.get("next"));
   const { emailVerified, setVerified } = useAuth();
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">(
     token ? "loading" : "idle"
@@ -85,7 +69,12 @@ export function VerifyEmailPage() {
         setPhoneRequired(needPhone);
         // Verification order is email, then phone.
         if (me.email_verified) {
-          navigate(me.phone_verified || !needPhone ? "/" : "/verify-phone", { replace: true });
+          navigate(
+            me.phone_verified || !needPhone
+              ? nextPath ?? "/"
+              : verifyPhoneHref(nextPath),
+            { replace: true }
+          );
         }
       })
       // 401 (logged out / expired session) still routes to login; any
@@ -96,7 +85,7 @@ export function VerifyEmailPage() {
           ? navigate("/login", { replace: true })
           : setMeError(true)
       );
-  }, [navigate, token, meRetry]);
+  }, [navigate, token, meRetry, nextPath]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -117,7 +106,11 @@ export function VerifyEmailPage() {
             : "Email verified. Welcome!"
         );
         setTimeout(
-          () => navigate(phoneRequired ? "/verify-phone" : "/", { replace: true }),
+          () =>
+            navigate(
+              phoneRequired ? verifyPhoneHref(nextPath) : nextPath ?? "/",
+              { replace: true }
+            ),
           1200
         );
       } catch (err: any) {
@@ -132,7 +125,7 @@ export function VerifyEmailPage() {
         );
       }
     },
-    [navigate, setVerified, phoneRequired]
+    [navigate, setVerified, phoneRequired, nextPath]
   );
 
   useEffect(() => {
@@ -223,7 +216,11 @@ export function VerifyEmailPage() {
           : "Email verified. Welcome!"
       );
       setTimeout(
-        () => navigate(phoneRequired ? "/verify-phone" : "/", { replace: true }),
+        () =>
+          navigate(
+            phoneRequired ? verifyPhoneHref(nextPath) : nextPath ?? "/",
+            { replace: true }
+          ),
         1200
       );
     } catch (err: any) {
@@ -260,28 +257,25 @@ export function VerifyEmailPage() {
   // user. Retry re-runs the /me/ fetch through the meRetry counter.
   if (meError) {
     return (
-      <div className="ve-wrap">
-        <style>{STYLES}</style>
-        <main className="ve-card">
-          <p className="ve-kicker">Verify your email</p>
-          <h1 className="ve-title">Couldn't load your account</h1>
-          <p className="ve-error">
-            We couldn't reach the server. Check your connection and try again —
-            nothing has been sent or lost.
-          </p>
-          <button
-            type="button"
-            className="ve-btn"
-            onClick={() => {
-              setMeLoaded(false);
-              setMeError(false);
-              setMeRetry((c) => c + 1);
-            }}
-          >
-            Retry
-          </button>
-        </main>
-      </div>
+      <AuthShell>
+        <p className="eyebrow">Verify your email</p>
+        <h1 className="auth-title">Could not load your account</h1>
+        <p className="form-error">
+          We could not reach the server. Check your connection and try again.
+          Nothing has been sent or lost.
+        </p>
+        <button
+          type="button"
+          className="btn-primary auth-submit"
+          onClick={() => {
+            setMeLoaded(false);
+            setMeError(false);
+            setMeRetry((c) => c + 1);
+          }}
+        >
+          Try again
+        </button>
+      </AuthShell>
     );
   }
 
@@ -289,127 +283,128 @@ export function VerifyEmailPage() {
   // before the server has told us which one it issues.
   if (!meLoaded) {
     return (
-      <div className="ve-wrap">
-        <style>{STYLES}</style>
-        <main className="ve-card">
-          <p className="ve-muted">Checking your verification status…</p>
-        </main>
-      </div>
+      <AuthShell>
+        <p className="eyebrow">Verify your email</p>
+        <p className="auth-help">Checking your verification status…</p>
+      </AuthShell>
     );
   }
 
   return (
-    <div className="ve-wrap">
-      <style>{STYLES}</style>
-      <main className="ve-card">
-        <p className="ve-kicker">Verify your email</p>
-        <h1 className="ve-title">Check your inbox</h1>
-        <p className="ve-help">
-          We sent a verification {otpMode ? "code" : "link"} to{" "}
-          <strong>{email ? maskEmail(email) : "your email"}</strong>.{" "}
-          {otpMode ? "Enter the 6-digit code below." : "Open the link to finish signing in."}
+    <AuthShell>
+      <p className="eyebrow">Verify your email</p>
+      <h1 className="auth-title">Check your inbox</h1>
+      <p className="auth-help">
+        We sent a verification {otpMode ? "code" : "link"} to{" "}
+        <strong>{email ? maskEmail(email) : "your email"}</strong>.{" "}
+        {otpMode ? "Enter the 6-digit code below." : "Open the link to finish signing in."}
+      </p>
+
+      {status === "loading" && <p className="auth-help">Verifying…</p>}
+      {status === "success" && <p className="form-ok">{message}</p>}
+      {status === "error" && <p className="form-error">{message}</p>}
+      {status === "idle" && message && <p className="auth-help">{message}</p>}
+
+      {!otpMode && !token && (
+        <p className="auth-help">
+          No link open? Use resend below. A fresh link invalidates older ones.
         </p>
+      )}
 
-        {status === "loading" && <p className="ve-muted">Verifying…</p>}
-        {status === "success" && <p className="ve-ok">{message}</p>}
-        {status === "error" && <p className="ve-error">{message}</p>}
-        {status === "idle" && message && <p className="ve-muted">{message}</p>}
-
-        {!otpMode && !token && (
-          <p className="ve-muted">No link open? Use resend below — a fresh link invalidates older ones.</p>
-        )}
-
-        <div className="ve-row">
+      <div className="auth-inline-actions">
+        <button
+          type="button"
+          className="btn-outline"
+          disabled={cooldown > 0 || sending}
+          onClick={handleResend}
+        >
+          {sending
+            ? "Sending…"
+            : cooldown > 0
+              ? `Resend in ${cooldown}s`
+              : "Resend verification"}
+        </button>
+        {token && (
           <button
             type="button"
-            className="ve-btn"
-            disabled={cooldown > 0 || sending}
-            onClick={handleResend}
+            className="btn-quiet"
+            onClick={() => setOtpMode((m) => !m)}
           >
-            {sending
-              ? "Sending…"
-              : cooldown > 0
-                ? `Resend in ${cooldown}s`
-                : "Resend verification"}
+            {otpMode ? "Use email link instead" : "Enter a code instead"}
           </button>
-          {token && (
-            <button
-              type="button"
-              className="ve-btn ve-btn-ghost"
-              onClick={() => setOtpMode((m) => !m)}
-            >
-              {otpMode ? "Use email link instead" : "Enter a code instead"}
-            </button>
-          )}
-        </div>
-
-        {otpMode && (
-          <form onSubmit={handleOtpSubmit}>
-            <div className="ve-otp" onPaste={handleOtpPaste}>
-              {otp.map((d, i) => (
-                <input
-                  key={i}
-                  ref={(el) => {
-                    otpRefs.current[i] = el;
-                  }}
-                  inputMode="numeric"
-                  autoComplete={i === 0 ? "one-time-code" : "off"}
-                  maxLength={1}
-                  value={d}
-                  onChange={(e) => handleOtpChange(i, e.target.value)}
-                  onKeyDown={(e) => handleOtpKeyDown(i, e)}
-                  aria-label={`Digit ${i + 1}`}
-                />
-              ))}
-            </div>
-            <button type="submit" className="ve-btn" disabled={otp.some((d) => !d)}>
-              Verify code
-            </button>
-          </form>
         )}
+      </div>
 
-        <div className="ve-row">
-          <button
-            type="button"
-            className="ve-btn ve-btn-ghost"
-            onClick={() => setShowChangeEmail((s) => !s)}
-          >
-            Use a different email
+      {otpMode && (
+        <form onSubmit={handleOtpSubmit}>
+          <div className="otp-row" onPaste={handleOtpPaste}>
+            {otp.map((d, i) => (
+              <input
+                key={i}
+                ref={(el) => {
+                  otpRefs.current[i] = el;
+                }}
+                inputMode="numeric"
+                autoComplete={i === 0 ? "one-time-code" : "off"}
+                maxLength={1}
+                value={d}
+                onChange={(e) => handleOtpChange(i, e.target.value)}
+                onKeyDown={(e) => handleOtpKeyDown(i, e)}
+                aria-label={`Digit ${i + 1}`}
+              />
+            ))}
+          </div>
+          <button type="submit" className="btn-primary auth-submit" disabled={otp.some((d) => !d)}>
+            Verify code
           </button>
-          <Link to="/" className="ve-muted">
-            Back home
-          </Link>
-        </div>
+        </form>
+      )}
 
-        {showChangeEmail && (
-          <form onSubmit={handleChangeEmail} style={{ marginTop: 16 }}>
-            <div className="ve-field">
-              <label htmlFor="ve-new-email">New email</label>
-              <input
-                id="ve-new-email"
-                type="email"
-                value={newEmail}
-                onChange={(e) => setNewEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div className="ve-field">
-              <label htmlFor="ve-password">Current password (to confirm it&apos;s you)</label>
-              <input
-                id="ve-password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                required
-              />
-            </div>
-            <button type="submit" className="ve-btn">
-              Send verification to new address
-            </button>
-          </form>
-        )}
-      </main>
-    </div>
+      <div className="auth-switch">
+        <button
+          type="button"
+          className="btn-quiet"
+          onClick={() => setShowChangeEmail((s) => !s)}
+        >
+          Use a different email
+        </button>
+        <Link to="/">Back home</Link>
+      </div>
+
+      {showChangeEmail && (
+        <form onSubmit={handleChangeEmail} className="auth-form">
+          <div className="field">
+            <label htmlFor="ve-new-email" className="label">
+              New email
+            </label>
+            <input
+              id="ve-new-email"
+              type="email"
+              className="input"
+              value={newEmail}
+              onChange={(e) => setNewEmail(e.target.value)}
+              required
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="ve-password" className="label">
+              Current password (to confirm it is you)
+            </label>
+            <input
+              id="ve-password"
+              type="password"
+              className="input"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+            />
+          </div>
+          <button type="submit" className="btn-primary auth-submit">
+            Send verification to new address
+          </button>
+        </form>
+      )}
+    </AuthShell>
   );
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
   fetchMyRegistrationStatus,
@@ -112,88 +113,80 @@ export default function StatusPage() {
     setDetailsOpen(match)
   }
 
-  const shell = (children: React.ReactNode) => (
-    <section className="px-5 pt-[5.5rem] pb-16 sm:px-8 sm:pt-24 sm:pb-20">
-      <div className="container max-w-[640px]">{children}</div>
-    </section>
+  const shell = (children: ReactNode) => (
+    <div className="app-page">
+      <div className="app-shell">{children}</div>
+    </div>
+  )
+
+  const stateScreen = (
+    kicker: string,
+    title: string,
+    body: string,
+    action?: ReactNode,
+  ) => shell(
+    <>
+      <p className="eyebrow">{kicker}</p>
+      <h1 className="display app-title">{title}</h1>
+      <p className="app-lede">{body}</p>
+      {action && <div className="hero-actions">{action}</div>}
+    </>,
   )
 
   if (loading) {
-    return shell(<p className="text-body">Loading your registration…</p>)
+    return shell(<p className="app-muted">Loading your registration…</p>)
   }
 
   if (loadError) {
-    return shell(
+    return stateScreen(
+      'Error',
+      'Something went wrong',
+      loadError,
       <>
-        <p className="text-caption text-text/60 tracking-wider mb-3">Error</p>
-        <h1 className="text-heading text-primary mb-4">Something went wrong</h1>
-        <p className="text-body leading-relaxed mb-8">{loadError}</p>
-        <div className="flex gap-4">
-          <button type="button" className="btn-primary" onClick={reload}>
-            Try again
-          </button>
-          <Link to="/" className="btn-outline">
-            Back home
-          </Link>
-        </div>
-      </>
+        <button type="button" className="btn-primary" onClick={reload}>
+          Try again
+        </button>
+        <Link to="/" className="btn-outline">
+          Back home
+        </Link>
+      </>,
     )
   }
 
   if (status?.email_verified === false) {
-    return shell(
-      <>
-        <p className="text-caption text-text/60 tracking-wider mb-3">Email verification required</p>
-        <h1 className="text-heading text-primary mb-4">Please verify your email</h1>
-        <p className="text-body leading-relaxed mb-8">
-          Your email address needs to be verified before your registration status can be displayed.
-        </p>
-        <Link to="/verify-email" className="btn-primary">Verify your email</Link>
-      </>
+    return stateScreen(
+      'Email verification required',
+      'Please verify your email',
+      'Your email address needs to be verified before your registration status can be displayed.',
+      <Link to="/verify-email" className="btn-primary">Verify your email</Link>,
     )
   }
 
   const hasRegistration = Boolean(status?.reference || status?.candidate_name)
   if (notFound || (status && !hasRegistration)) {
-    return shell(
-      <>
-        <p className="text-caption text-text/60 tracking-wider mb-3">No registration yet</p>
-        <h1 className="text-heading text-primary mb-4">Nothing to show here yet.</h1>
-        <p className="text-body leading-relaxed mb-8">
-          This account isn't tied to a registration yet. Once a family member registers,
-          its status will appear here.
-        </p>
-        <Link to="/register" className="btn-primary">Start a registration</Link>
-      </>
+    return stateScreen(
+      'No registration yet',
+      'Nothing to show here yet.',
+      "This account is not tied to a registration yet. Once a family member registers, its status will appear here.",
+      <Link to="/register" className="btn-primary">Start a registration</Link>,
     )
   }
 
   if (!status) {
-    return shell(
-      <>
-        <p className="text-caption text-text/60 tracking-wider mb-3">No registration found</p>
-        <h1 className="text-heading text-primary mb-4">Unable to find registration status</h1>
-        <p className="text-body leading-relaxed mb-8">
-          Something went wrong loading your status. Please try again.
-        </p>
-        <button type="button" className="btn-primary" onClick={reload}>
-          Try again
-        </button>
-      </>
+    return stateScreen(
+      'No registration found',
+      'Unable to find registration status',
+      'Something went wrong loading your status. Please try again.',
+      <button type="button" className="btn-primary" onClick={reload}>Try again</button>,
     )
   }
 
   if (withdrawn) {
-    return shell(
-      <>
-        <p className="text-caption text-text/60 tracking-wider mb-3">Registration withdrawn</p>
-        <h1 className="text-heading text-primary mb-4">This registration has been withdrawn.</h1>
-        <p className="text-body leading-relaxed mb-8">
-          No further action will be taken on it. If the family wishes to register again
-          in the future, they're welcome to.
-        </p>
-        <Link to="/register" className="btn-primary">Register again</Link>
-      </>
+    return stateScreen(
+      'Registration withdrawn',
+      'This registration has been withdrawn.',
+      "No further action will be taken on it. If the family wishes to register again in the future, they are welcome to.",
+      <Link to="/register" className="btn-primary">Register again</Link>,
     )
   }
 
@@ -202,31 +195,48 @@ export default function StatusPage() {
 
   return shell(
     <>
-      <p className="text-caption text-text/60 tracking-wider mb-3">Registration</p>
-      <h1 className="text-heading text-primary mb-2">{status.candidate_name || 'Candidate'}</h1>
-      <p className="text-body text-text/70 mb-8">
-        Reference {status.reference || '—'} · Registered by {status.guardian_name || 'Guardian'}
-      </p>
+      <header className="dossier-head">
+        <p className="eyebrow">Registration</p>
+        <h1 className="display app-title">{status.candidate_name || 'Candidate'}</h1>
+        <dl className="dossier-meta">
+          <div>
+            <dt>Reference</dt>
+            <dd className="tabular">{status.reference || '—'}</dd>
+          </div>
+          <div>
+            <dt>Registered by</dt>
+            <dd>{status.guardian_name || 'Guardian'}</dd>
+          </div>
+        </dl>
+      </header>
 
-      <div className="border-t border-t-border py-8">
-        <div className="flex items-center justify-between border border-border px-5 py-4 mb-4">
-          <span className="text-body">Verification status</span>
+      <section className="dossier-section">
+        <div className="dossier-section__head">
+          <h2>Review</h2>
           <VerificationBadge status={status.verification_status ?? 'pending'} />
         </div>
-        {status.verification_status === 'pending' && (
-          <p className="text-body text-text/70 leading-relaxed">
-            A panjikar is reviewing the family and lineage details. This usually takes a
-            few days — there's nothing further needed from you right now.
+        {status.verification_status === 'pending' ? (
+          <p className="dossier-note">
+            A panjikar is reading the family and lineage details. This usually
+            takes a few days. There is nothing needed from you right now.
+          </p>
+        ) : (
+          <p className="dossier-note">
+            The family record has been checked. Proposed matches appear below
+            when a panjikar has one to share.
           </p>
         )}
-      </div>
+      </section>
 
-      <div className="border-t border-t-border py-8">
-        <h2 className="text-body font-semibold mb-4">
-          Proposed match{matches.length !== 1 ? 'es' : ''} ({matches.length})
-        </h2>
+      <section className="dossier-section">
+        <div className="dossier-section__head">
+          <h2>
+            Proposed match{matches.length !== 1 ? 'es' : ''}
+          </h2>
+          <span className="tabular app-muted">{matches.length}</span>
+        </div>
         {matches.length > 0 ? (
-          <div className="space-y-4">
+          <div className="match-list">
             {matches.map((match) => (
               <MatchPreview
                 key={match.id}
@@ -237,12 +247,12 @@ export default function StatusPage() {
             ))}
           </div>
         ) : (
-          <p className="text-body text-text/70 leading-relaxed">
-            No match has been proposed yet. We'll reach out directly when there's someone
-            to share.
+          <p className="dossier-note">
+            No match has been proposed yet. A panjikar will contact the family
+            directly when there is someone to share.
           </p>
         )}
-      </div>
+      </section>
 
       {detailsOpen && (
         <MatchDetailsModal
@@ -253,11 +263,11 @@ export default function StatusPage() {
         />
       )}
 
-      <div className="border-t border-t-border py-8">
-        {!confirmingWithdraw && (
+      <section className="dossier-section">
+        {!confirmingWithdraw ? (
           <button
             type="button"
-            className="border border-primary text-primary px-5 py-2 text-sm"
+            className="btn-outline"
             onClick={() => {
               setWithdrawError(null)
               setConfirmingWithdraw(true)
@@ -265,8 +275,7 @@ export default function StatusPage() {
           >
             Withdraw registration
           </button>
-        )}
-        {confirmingWithdraw && (
+        ) : (
           <ConfirmWithdrawDialog
             matchState={
               matches.some((m) => m?.state === 'both_accepted')
@@ -286,30 +295,23 @@ export default function StatusPage() {
             onConfirm={(reason) => void handleWithdrawConfirmed(reason)}
           />
         )}
-      </div>
+      </section>
 
-      <div className="pt-4 text-center">
+      <p className="concern-link">
         <Link
-          to={status.reference ? `/concern?ref=${encodeURIComponent(status.reference)}` : "/concern"}
-          className="text-text/60 text-sm underline"
+          to={status.reference ? `/concern?ref=${encodeURIComponent(status.reference)}` : '/concern'}
         >
           Something not right? Report a concern, privately.
         </Link>
-      </div>
-    </>
+      </p>
+    </>,
   )
 }
 
 function VerificationBadge({ status }: { status?: 'pending' | 'verified' | string }) {
   const verified = status === 'verified'
   return (
-    <span
-      className={
-        'inline-flex items-center gap-2 text-xs px-3 py-1 border ' +
-        (verified ? 'border-accent text-accent' : 'border-border text-text/60')
-      }
-    >
-      <span className={'w-[6px] h-[6px] rounded-full ' + (verified ? 'bg-accent' : 'bg-text/40')} />
+    <span className={verified ? 'status-mark status-mark--verified' : 'status-mark'}>
       {verified ? 'Verified' : 'Pending'}
     </span>
   )
@@ -332,32 +334,36 @@ function MatchPreview({
   }
   const details = match?.shared_details ?? []
   return (
-    <div className="border border-border px-5 py-4">
-      <p className="text-caption text-text/60 mb-3">Shared by {match?.shared_by_panjikar || 'Panjikar'}</p>
-      {details.length > 0 && (
-        <ul className="text-body leading-relaxed list-disc pl-5 mb-4">
-          {details.map((line, i) => (
-            <li key={i}>{line}</li>
-          ))}
-        </ul>
-      )}
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-body text-text/70 text-sm">{match?.state ? stateText[match.state] || match.state : ''}</span>
-        <button
-          type="button"
-          className="btn-primary text-sm shrink-0"
-          onClick={onOpen}
-          disabled={disabled}
-          title={disabled ? 'Available after your registration is verified' : undefined}
-        >
-          View &amp; respond
-        </button>
-      </div>
-      {disabled && (
-        <p className="text-caption text-text/60 mt-3">
-          Full details unlock once your registration is verified.
+    <article className="match-row">
+      <div>
+        <p className="app-muted">
+          Shared by {match?.shared_by_panjikar || 'Panjikar'}
         </p>
-      )}
-    </div>
+        {details.length > 0 && (
+          <ul className="match-row__details">
+            {details.map((line, i) => (
+              <li key={i}>{line}</li>
+            ))}
+          </ul>
+        )}
+        <p className="app-muted">
+          {match?.state ? stateText[match.state] || match.state : ''}
+        </p>
+        {disabled && (
+          <p className="app-muted">
+            Full details appear once your registration is verified.
+          </p>
+        )}
+      </div>
+      <button
+        type="button"
+        className="btn-primary"
+        onClick={onOpen}
+        disabled={disabled}
+        title={disabled ? 'Available after your registration is verified' : undefined}
+      >
+        View and respond
+      </button>
+    </article>
   )
 }
