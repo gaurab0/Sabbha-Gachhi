@@ -26,7 +26,7 @@ const ESSENTIALS = [
 ];
 
 const EXPECT = [
-  "Come with the family, not alone, if that is your custom. Decisions are usually made together.",
+  "Come with your family if that is your custom. Decisions are usually made together.",
   "Bring the details you already know: gotra, mool gram, and the names of the paternal and maternal lines.",
   "Speak to the panjikar who keeps your family's record. If you do not know who that is, ask at the gathering.",
   "Take your time. The mela is busy, but no family is expected to decide on the spot.",
@@ -73,7 +73,7 @@ export default function SaurathMelaPage() {
               </p>
             </div>
             <div className="main-col">
-              <h2 className="heading">A place, not a marketplace.</h2>
+              <h2 className="heading">A place to sit with a panjikar.</h2>
               <div className="prose">
                 <p>
                   Saurath, near Madhubani, has long been associated with the
@@ -82,9 +82,8 @@ export default function SaurathMelaPage() {
                   their own families have followed.
                 </p>
                 <p>
-                  The mela is not a hall of profiles. It is a place to sit with
-                  a panjikar, open a record, and ask questions. For many
-                  families it is also the one time in the year they meet
+                  Families sit with a panjikar, open a record, and ask
+                  questions. For many, it is the one time in the year they meet
                   relatives and neighbours from other villages.
                 </p>
               </div>

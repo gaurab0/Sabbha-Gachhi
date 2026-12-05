@@ -90,7 +90,7 @@ export default function SupportPage() {
               <p className="rail-label">
                 <span className="rail-number">02</span> Make a contribution
               </p>
-              <h2 className="heading">A plain ledger, not a checkout.</h2>
+              <h2 className="heading">A plain ledger.</h2>
               <p className="prose">
                 Choose an amount below, or enter another. Payment processing is
                 intentionally not connected in this demonstration.

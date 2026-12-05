@@ -37,7 +37,7 @@ const VERIFY = [
   },
   {
     title: "Gotra and mool gram",
-    body: "The family's gotra and original village are confirmed by the panjikar, not simply self-declared.",
+    body: "The panjikar confirms the family's gotra and original village.",
   },
   {
     title: "The dowry-free condition",
@@ -75,7 +75,7 @@ export default function AboutPage() {
           <div className="page-hero-grid">
             <div>
               <p className="rail-label">The charter</p>
-              <h1 className="display">A record, not a marketplace.</h1>
+              <h1 className="display">A family record, kept private.</h1>
               <p className="lede">
                 Sabha Gachhi is a private, non-profit matrimony service for
                 Maithil families. It exists to make the panji tradition usable
@@ -112,16 +112,14 @@ export default function AboutPage() {
                 <h2 className="heading">What this is</h2>
                 <div className="prose">
                   <p>
-                    It is not a dating service. There are no profiles to browse,
-                    no swiping, and no way to contact a family directly. A
-                    panjikar decides whether an introduction is appropriate,
-                    and both families are free to stop at any point.
+                    A panjikar decides whether an introduction is appropriate.
+                    Families cannot browse profiles, swipe, or contact each
+                    other directly, and either family can stop at any point.
                   </p>
                   <p>
-                    It is also not a substitute for the Saurath Mela. The mela
-                    is a place and a custom. Sabha Gachhi is a small, private
-                    service for families who cannot always travel there, and for
-                    the panjikars who keep the records.
+                    The Saurath Mela is the place and the custom. Sabha Gachhi
+                    is a small, private service for families who cannot always
+                    travel there, and for the panjikars who keep the records.
                   </p>
                 </div>
               </section>

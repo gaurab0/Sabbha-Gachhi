@@ -261,16 +261,16 @@ const COPY: Record<LanguageCode, CopyStrings> = {
       photoErrorType: "That file type isn't supported. Please choose a JPG or PNG.",
       photoErrorSize: "That photo is larger than 5MB. Please choose a smaller one.",
       photoPrivacyNote:
-        "Shared only with a specific family, only after a match is proposed. Never public.",
+        "Shared with a specific family after a match is proposed. Never public.",
       photoAltText:
-        "Portrait of the candidate — shared only at the moment a match is proposed.",
+        "Portrait of the candidate. Shared only when a match is proposed.",
     },
     preferences: {
       kicker: "What they're looking for",
       title: "A little about what they have in mind",
-      help: "Everything here is optional and used only to help the panjikar find a thoughtful match. It is never shown to anyone else.",
-      ageMinLabel: "Preferred age — from",
-      ageMaxLabel: "Preferred age — to",
+      help: "Everything here is optional and used only to help the panjikar find a suitable match. It is never shown to anyone else.",
+      ageMinLabel: "Preferred age, from",
+      ageMaxLabel: "Preferred age, to",
       preferredAgeBelowMinimum: "Preferred age must be 18 or above.",
       preferredAgeInvalid: "Enter a valid whole-number age.",
       preferredAgeRange: "Minimum age can't be greater than maximum age.",
@@ -284,7 +284,7 @@ const COPY: Record<LanguageCode, CopyStrings> = {
     lineage: {
       kicker: "Lineage",
       title: "Family lineage, for the panji",
-      help: "This is used only to check for sapinda relation — never shown to a prospective match. Fill in what you know; the panjikar can help complete the rest.",
+      help: "This is used only to check for sapinda relation. It is never shown to a prospective match. Fill in what you know; the panjikar can help complete the rest.",
       gotraLabel: "Gotra / Mool",
       gotraPlaceholder: "Select gotra",
       gotraRequired: "Required to continue.",
@@ -304,16 +304,16 @@ const COPY: Record<LanguageCode, CopyStrings> = {
       kicker: "Consent",
       titleFn: (name) => `This part is ${name}'s alone`,
       helpFn: (name) =>
-        `Everything so far was filled in by the guardian. Before we accept this registration, ${name} should confirm — in their own words — that they agree to be registered.`,
-      agreeOption: "Yes — I agree to be registered, of my own will.",
-      notYetOption: "Not yet — I need more time before deciding.",
+        `Everything so far was filled in by the guardian. Before we accept this registration, ${name} should confirm in their own words that they agree to be registered.`,
+      agreeOption: "Yes, I agree to be registered, of my own will.",
+      notYetOption: "Not yet. I need more time before deciding.",
       ownWordsLabel: "In your own words, tell us you agree",
       ownWordsPlaceholder:
         "e.g. I, [name], agree to be registered with Sabha Gachhi for the purpose of finding a marriage match.",
       notYetHelp:
-        "That's alright. Nothing is submitted until this step is complete — come back to it whenever you're ready.",
+        "That's alright. Nothing is submitted until this step is complete. Come back to it whenever you're ready.",
       photoConsentNote:
-        "If a photograph was added to this registration, it is shown to one specific family only, at the moment a match is proposed — never publicly, never made browsable. If no photograph was added, this part can be left untouched.",
+        "If a photograph was added to this registration, it is shown to one specific family at the moment a match is proposed. It is never public or browsable. If no photograph was added, this part can be left untouched.",
       defaultName: "The candidate",
       submit: "Submit registration",
       submitting: "Submitting…",
@@ -322,7 +322,7 @@ const COPY: Record<LanguageCode, CopyStrings> = {
     confirmation: {
       kicker: "Registration received",
       title: "Your registration is with us.",
-      help: "A panjikar will review the details and lineage over the coming days. There's nothing further to do right now — we'll reach the guardian directly once there is something to share.",
+      help: "A panjikar will review the details and lineage over the coming days. There's nothing further to do right now. We'll reach the guardian directly once there is something to share.",
       refLabel: "Reference",
       footerHelp:
         "You can check on this registration any time using the private status link that will be shared with the guardian.",

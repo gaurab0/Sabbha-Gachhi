@@ -351,7 +351,7 @@ function MatchPreview({
         </p>
         {disabled && (
           <p className="app-muted">
-            Full details unlock once your registration is verified.
+            Full details appear once your registration is verified.
           </p>
         )}
       </div>

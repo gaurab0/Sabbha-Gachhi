@@ -12,13 +12,11 @@ export function Charter() {
         <div className="charter-band__copy">
           <p className="kicker">04 · The charter</p>
           <blockquote>
-            We are not a dating service. We are a family record, open for one
-            purpose.
+            A family record, kept for considered introductions.
           </blockquote>
           <p className="charter-band__note">
-            The rules are short. They are also the point. A registration can be
-            refused at any step, by either family, without a reason given to the
-            other side.
+            The rules are short. A registration can be refused at any step, by
+            either family, without a reason given to the other side.
           </p>
         </div>
 

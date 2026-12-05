@@ -42,7 +42,7 @@ export function Record() {
 
         <div className="home-record__copy">
           <p className="kicker">02 · The record</p>
-          <h2>The panji decides. Not a profile.</h2>
+          <h2>The panji decides who meets.</h2>
           <p className="home-lede">
             Photographs and degrees say very little about a family line. The
             panjikar reads the fields below before either family is asked to

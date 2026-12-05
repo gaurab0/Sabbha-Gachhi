@@ -6,7 +6,7 @@ const STEPS = [
   {
     icon: EnvelopeSimple,
     title: "An invitation",
-    body: "A family already inside the circle proposes another. There is no directory to browse and no profile to message.",
+    body: "A family already inside the circle proposes another. Families do not browse a directory or message each other.",
   },
   {
     icon: BookOpenText,
@@ -26,10 +26,9 @@ export function Process() {
       <div className="wrap shell">
         <div className="section-head">
           <p className="kicker">03 · How it works</p>
-          <h2>Three steps. No feed.</h2>
+          <h2>How a record becomes an introduction.</h2>
           <p className="home-lede">
-            The work happens between families and a panjikar, not in a public
-            marketplace.
+            The work happens between families and a panjikar.
           </p>
         </div>
 
@@ -52,7 +51,7 @@ export function Process() {
         </div>
 
         <p className="process-note">
-          Nothing is public, and nothing is shared until a family agrees to it.
+          Details stay private until a family agrees to share them.
         </p>
 
         <div className="process-photo">
