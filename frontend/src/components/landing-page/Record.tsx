@@ -26,26 +26,30 @@ const FIELDS = [
 
 export function Record() {
   return (
-    <section id="record" className="record-section">
-      <div className="wrap shell record-wrap">
-        <div className="record-grid">
-          <div className="record-intro">
-            <p className="rail-label">
-              <span className="rail-number">02</span> The record
-            </p>
-            <h2 className="heading">The panji is the record.</h2>
-            <p className="lede">
-              Photographs and degrees say very little about a family line. The
-              panjikar reads the fields below before either family is asked to
-              meet.
-            </p>
-            <p className="field-note">
-              Saurath was where that reading happened for generations, under the
-              trees each Ashadh. The panji is still kept by hand today.
-            </p>
-          </div>
+    <section className="home-record">
+      <div className="wrap shell home-record__inner">
+        <div className="home-record__photo">
+          <PhotoFrame
+            src={photoSrc(PHOTOS.haldiRitual)}
+            srcSet={photoSrcSet(PHOTOS.haldiRitual)}
+            alt={PHOTOS.haldiRitual.alt}
+            width={PHOTOS.haldiRitual.width}
+            height={PHOTOS.haldiRitual.height}
+            aspectRatio="4 / 5"
+            sizes="(max-width: 900px) 100vw, 38vw"
+          />
+        </div>
 
-          <dl className="record-table">
+        <div className="home-record__copy">
+          <p className="kicker">02 · The record</p>
+          <h2>The panji decides. Not a profile.</h2>
+          <p className="home-lede">
+            Photographs and degrees say very little about a family line. The
+            panjikar reads the fields below before either family is asked to
+            meet.
+          </p>
+
+          <dl className="record-fields">
             {FIELDS.map((field, index) => (
               <div key={field.term}>
                 <dt>
@@ -56,19 +60,11 @@ export function Record() {
               </div>
             ))}
           </dl>
-        </div>
 
-        <div className="record-photo">
-          <PhotoFrame
-            src={photoSrc(PHOTOS.saurathWide)}
-            srcSet={photoSrcSet(PHOTOS.saurathWide)}
-            alt={PHOTOS.saurathWide.alt}
-            width={PHOTOS.saurathWide.width}
-            height={PHOTOS.saurathWide.height}
-            aspectRatio="auto"
-            sizes="(max-width: 900px) 100vw, 1280px"
-            objectPosition="center 55%"
-          />
+          <p className="record-note">
+            Saurath was where that reading happened for generations, under the
+            trees each Ashadh. The panji is still kept by hand today.
+          </p>
         </div>
       </div>
     </section>

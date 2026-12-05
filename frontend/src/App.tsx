@@ -5,9 +5,11 @@ import SupportPage from "./components/Donation";
 import SaurathMelaPage from "./components/Mela";
 import PanjikarPage from "./components/PanjikarPage";
 import RegistrationFlow from "./components/RegistrationFlow";
-import { Families } from "./components/landing-page/Families";
 import { Hero } from "./components/landing-page/Hero";
 import { Record } from "./components/landing-page/Record";
+import { Process } from "./components/landing-page/Process";
+import { Charter } from "./components/landing-page/Charter";
+import { Closing } from "./components/landing-page/Closing";
 import { ConcernRoute } from "./routes/ConcernRoute";
 import { ProposalRoute } from "./routes/ProposalRoute";
 import { PublicLayout } from "./routes/PublicLayout";
@@ -25,7 +27,9 @@ function LandingPage() {
     <>
       <Hero />
       <Record />
-      <Families />
+      <Process />
+      <Charter />
+      <Closing />
     </>
   );
 }

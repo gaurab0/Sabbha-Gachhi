@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { ListIcon, XIcon } from "@phosphor-icons/react";
 import { useAuth } from "../context/useAuth";
-import { PhotoFrame } from "./PhotoFrame";
-import { PHOTOS, photoSrc, photoSrcSet } from "../lib/photos";
 
 const NAV = [
   { to: "/about", label: "About" },
@@ -149,55 +147,10 @@ const FOOTER_LINKS = [
 
 export function Footer() {
   const { isAuthenticated, isStaff, logout } = useAuth();
-  const { pathname } = useLocation();
-  const isLanding = pathname === "/";
 
   return (
-    <footer className={isLanding ? "public-footer closing" : "public-footer"}>
-      <div className="wrap shell footer-inner">
-        {isLanding && (
-          <section className="closing-grid" aria-labelledby="closing-title">
-            <div className="closing-copy">
-              <p className="rail-label">
-                <span className="rail-number">04</span> Begin
-              </p>
-              <h2 id="closing-title" className="heading">
-                Ask your family to open the record.
-              </h2>
-              <p className="lede">
-                Registrations begin by invitation. A panjikar will ask for the
-                panji before anything else, and either family may stop at any
-                point.
-              </p>
-              <ul className="closing-rules">
-                <li>No public profiles</li>
-                <li>No dowry</li>
-                <li>No unsolicited contact</li>
-              </ul>
-              <div className="hero-actions">
-                <Link to="/register" className="btn-primary">
-                  Request an invitation
-                </Link>
-                <Link to="/status-check" className="btn-outline">
-                  Check a registration
-                </Link>
-              </div>
-            </div>
-            <div className="closing-media">
-              <PhotoFrame
-                src={photoSrc(PHOTOS.couple)}
-                srcSet={photoSrcSet(PHOTOS.couple)}
-                alt={PHOTOS.couple.alt}
-                width={PHOTOS.couple.width}
-                height={PHOTOS.couple.height}
-                aspectRatio="auto"
-                sizes="(max-width: 900px) 100vw, 46vw"
-              />
-            </div>
-          </section>
-        )}
-
-        <div className="footer-legal">
+    <footer className="public-footer">
+      <div className="wrap shell">
         <div className="footer-grid">
           <div className="footer-brand">
             <Link to="/" className="brand">
@@ -257,7 +210,6 @@ export function Footer() {
         <div className="footer-base">
           <p>Images: Janaki Mandir, Janakpur; Maithil wedding customs.</p>
           <p>Sabha Gachhi is a non-profit community trust. No dowry is asked or accepted.</p>
-        </div>
         </div>
       </div>
     </footer>
