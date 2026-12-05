@@ -181,7 +181,7 @@ export default function AboutPage() {
                 </ol>
                 <div className="hero-actions">
                   <Link to="/register" className="btn-primary">
-                    Request an invitation
+                    Start your registration
                   </Link>
                   <Link to="/mela" className="btn-outline">
                     About the Mela

@@ -141,7 +141,7 @@ export default function SaurathMelaPage() {
                   Read the charter
                 </Link>
                 <Link to="/register" className="btn-primary">
-                  Request an invitation
+                  Start your registration
                 </Link>
               </div>
             </div>

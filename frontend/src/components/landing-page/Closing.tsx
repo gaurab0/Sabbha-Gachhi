@@ -15,7 +15,7 @@ export function Closing() {
           </p>
           <div className="home-actions">
             <Link to="/register" className="btn-primary">
-              Request an invitation
+              Start your registration
             </Link>
             <Link to="/status-check" className="btn-outline">
               Check a registration

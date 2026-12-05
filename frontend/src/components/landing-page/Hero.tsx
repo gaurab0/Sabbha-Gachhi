@@ -16,7 +16,7 @@ export function Hero() {
           </p>
           <div className="home-actions">
             <Link to="/register" className="btn-primary">
-              Request an invitation
+              Start your registration
             </Link>
             <Link to="/about" className="btn-outline">
               Read the charter

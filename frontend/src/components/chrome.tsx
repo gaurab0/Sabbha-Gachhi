@@ -57,7 +57,7 @@ export function Navbar() {
                 Log in
               </Link>
               <Link to="/register" className="btn-primary btn-small">
-                Request an invitation
+                Start your registration
               </Link>
             </>
           )}
@@ -112,7 +112,7 @@ export function Navbar() {
             </nav>
             <div className="nav-sheet__foot">
               <Link to="/register" className="btn-primary" onClick={() => setMenuPath(null)}>
-                Request an invitation
+                Start your registration
               </Link>
               <p>
                 Private, non-profit, and dowry-free. A panjikar reviews both
@@ -140,7 +140,7 @@ const FOOTER_LINKS = [
     links: [
       { to: "/status-check", label: "Check a registration" },
       { to: "/login", label: "Log in" },
-      { to: "/register", label: "Request an invitation" },
+      { to: "/register", label: "Start your registration" },
     ],
   },
 ];

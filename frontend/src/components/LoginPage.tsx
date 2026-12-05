@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Navigate, useNavigate, Link } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { AuthShell } from "./AuthShell";
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { isAuthenticated, login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -19,7 +20,12 @@ export function LoginPage() {
     setLoading(true);
     try {
       const verified = await login(email, password);
-      navigate(verified ? "/" : "/verify-email", { replace: true });
+      const requested = searchParams.get("next");
+      const next =
+        requested && requested.startsWith("/") && !requested.startsWith("//")
+          ? requested
+          : null;
+      navigate(verified ? next ?? "/" : "/verify-email", { replace: true });
     } catch (err: any) {
       const body = err?.body as Record<string, string[]> | undefined;
       if (body?.email?.length) {
