@@ -9,7 +9,6 @@ import { Hero } from "./components/landing-page/Hero";
 import { Record } from "./components/landing-page/Record";
 import { Process } from "./components/landing-page/Process";
 import { Charter } from "./components/landing-page/Charter";
-import { Closing } from "./components/landing-page/Closing";
 import { ConcernRoute } from "./routes/ConcernRoute";
 import { ProposalRoute } from "./routes/ProposalRoute";
 import { PublicLayout } from "./routes/PublicLayout";
@@ -29,7 +28,6 @@ function LandingPage() {
       <Record />
       <Process />
       <Charter />
-      <Closing />
     </>
   );
 }

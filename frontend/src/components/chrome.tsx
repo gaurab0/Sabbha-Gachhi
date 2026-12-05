@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { ListIcon, XIcon } from "@phosphor-icons/react";
 import { useAuth } from "../context/useAuth";
+import { PhotoFrame } from "./PhotoFrame";
+import { PHOTOS, photoSrc, photoSrcSet } from "../lib/photos";
 
 const NAV = [
   { to: "/about", label: "About" },
@@ -147,69 +149,111 @@ const FOOTER_LINKS = [
 
 export function Footer() {
   const { isAuthenticated, isStaff, logout } = useAuth();
+  const { pathname } = useLocation();
+  const isLanding = pathname === "/";
 
   return (
-    <footer className="public-footer">
-      <div className="wrap shell">
-        <div className="footer-grid">
-          <div className="footer-brand">
-            <Link to="/" className="brand">
-              <img src="/images/logo-128.png" alt="" width={40} height={40} />
-              <span className="brand__word">Sabha Gachhi</span>
-            </Link>
-            <p>
-              A private matrimony service for Maithil families, continuing the
-              Saurath Sabha Gachhi panji tradition. Invitation only, dowry-free,
-              and non-profit.
-            </p>
-          </div>
+    <footer className={isLanding ? "public-footer closing" : "public-footer"}>
+      <div className="wrap shell footer-inner">
+        {isLanding && (
+          <section className="closing-grid" aria-labelledby="closing-title">
+            <div className="closing-copy">
+              <p className="kicker">05 · Begin</p>
+              <h2 id="closing-title">Ask your family to open the record.</h2>
+              <p className="home-lede">
+                Registrations begin by invitation. A panjikar will ask for the
+                panji before anything else, and either family may stop at any
+                point.
+              </p>
+              <div className="home-actions">
+                <Link to="/register" className="btn-primary">
+                  Start your registration
+                </Link>
+                <Link to="/status-check" className="btn-outline">
+                  Check a registration
+                </Link>
+              </div>
+              <ul className="closing-facts">
+                <li>Invitation only</li>
+                <li>Dowry-free</li>
+                <li>Non-profit</li>
+              </ul>
+            </div>
+            <div className="closing-media">
+              <PhotoFrame
+                src={photoSrc(PHOTOS.couple)}
+                srcSet={photoSrcSet(PHOTOS.couple)}
+                alt={PHOTOS.couple.alt}
+                width={PHOTOS.couple.width}
+                height={PHOTOS.couple.height}
+                aspectRatio="auto"
+                sizes="(max-width: 900px) 100vw, 46vw"
+              />
+            </div>
+          </section>
+        )}
 
-          {FOOTER_LINKS.map((column) => (
-            <nav key={column.heading} aria-label={column.heading}>
-              <p className="footer-heading">{column.heading}</p>
-              <ul className="footer-list">
-                {column.heading === "Account" ? (
-                  isAuthenticated ? (
-                    <>
-                      <li>
-                        <Link to="/status">Your registration</Link>
-                      </li>
-                      <li>
-                        <Link to="/status-check">Check a registration</Link>
-                      </li>
-                      <li>
-                        <button type="button" className="footer-signout" onClick={logout}>
-                          Sign out
-                        </button>
-                      </li>
-                    </>
+        <div className="footer-legal">
+          <div className="footer-grid">
+            <div className="footer-brand">
+              <Link to="/" className="brand">
+                <img src="/images/logo-128.png" alt="" width={40} height={40} />
+                <span className="brand__word">Sabha Gachhi</span>
+              </Link>
+              <p>
+                A private matrimony service for Maithil families, continuing the
+                Saurath Sabha Gachhi panji tradition. Invitation only,
+                dowry-free, and non-profit.
+              </p>
+            </div>
+
+            {FOOTER_LINKS.map((column) => (
+              <nav key={column.heading} aria-label={column.heading}>
+                <p className="footer-heading">{column.heading}</p>
+                <ul className="footer-list">
+                  {column.heading === "Account" ? (
+                    isAuthenticated ? (
+                      <>
+                        <li>
+                          <Link to="/status">Your registration</Link>
+                        </li>
+                        <li>
+                          <Link to="/status-check">Check a registration</Link>
+                        </li>
+                        <li>
+                          <button type="button" className="footer-signout" onClick={logout}>
+                            Sign out
+                          </button>
+                        </li>
+                      </>
+                    ) : (
+                      column.links.map((link) => (
+                        <li key={link.to}>
+                          <Link to={link.to}>{link.label}</Link>
+                        </li>
+                      ))
+                    )
                   ) : (
                     column.links.map((link) => (
                       <li key={link.to}>
                         <Link to={link.to}>{link.label}</Link>
                       </li>
                     ))
-                  )
-                ) : (
-                  column.links.map((link) => (
-                    <li key={link.to}>
-                      <Link to={link.to}>{link.label}</Link>
+                  )}
+                  {column.heading === "Account" && isStaff && (
+                    <li>
+                      <Link to="/panjikar">Panjikar sign-in</Link>
                     </li>
-                  ))
-                )}
-                {column.heading === "Account" && isStaff && (
-                  <li>
-                    <Link to="/panjikar">Panjikar sign-in</Link>
-                  </li>
-                )}
-              </ul>
-            </nav>
-          ))}
-        </div>
+                  )}
+                </ul>
+              </nav>
+            ))}
+          </div>
 
-        <div className="footer-base">
-          <p>Images: Janaki Mandir, Janakpur; Maithil wedding customs.</p>
-          <p>Sabha Gachhi is a non-profit community trust. No dowry is asked or accepted.</p>
+          <div className="footer-base">
+            <p>Images: Janaki Mandir, Janakpur; Maithil wedding customs.</p>
+            <p>Sabha Gachhi is a non-profit community trust. No dowry is asked or accepted.</p>
+          </div>
         </div>
       </div>
     </footer>

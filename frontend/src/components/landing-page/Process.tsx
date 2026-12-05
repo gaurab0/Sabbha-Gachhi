@@ -24,9 +24,10 @@ export function Process() {
   return (
     <section className="home-process">
       <div className="wrap shell">
+        <div className="process-group">
         <div className="section-head">
           <p className="kicker">03 · How it works</p>
-          <h2>How a record becomes an introduction.</h2>
+          <h2>How a family record becomes an introduction.</h2>
           <p className="home-lede">
             The work happens between families and a panjikar.
           </p>
@@ -53,6 +54,7 @@ export function Process() {
         <p className="process-note">
           Details stay private until a family agrees to share them.
         </p>
+        </div>
 
         <div className="process-photo">
           <PhotoFrame
@@ -61,11 +63,11 @@ export function Process() {
             alt={PHOTOS.saurathWide.alt}
             width={PHOTOS.saurathWide.width}
             height={PHOTOS.saurathWide.height}
-            aspectRatio="21 / 9"
-            sizes="(max-width: 900px) 100vw, 1280px"
+            aspectRatio="auto"
+            sizes="(max-width: 900px) 1200px, 1280px"
             objectPosition="center 55%"
+            priority
           />
-          <p className="process-photo__caption">Saurath, each Ashadh.</p>
         </div>
       </div>
     </section>

@@ -28,21 +28,9 @@ export function Record() {
   return (
     <section className="home-record">
       <div className="wrap shell home-record__inner">
-        <div className="home-record__photo">
-          <PhotoFrame
-            src={photoSrc(PHOTOS.haldiRitual)}
-            srcSet={photoSrcSet(PHOTOS.haldiRitual)}
-            alt={PHOTOS.haldiRitual.alt}
-            width={PHOTOS.haldiRitual.width}
-            height={PHOTOS.haldiRitual.height}
-            aspectRatio="4 / 5"
-            sizes="(max-width: 900px) 100vw, 38vw"
-          />
-        </div>
-
         <div className="home-record__copy">
           <p className="kicker">02 · The record</p>
-          <h2>The panji decides who meets.</h2>
+          <h2>The panji decides which families meet.</h2>
           <p className="home-lede">
             Photographs and degrees say very little about a family line. The
             panjikar reads the fields below before either family is asked to
@@ -65,6 +53,18 @@ export function Record() {
             Saurath was where that reading happened for generations, under the
             trees each Ashadh. The panji is still kept by hand today.
           </p>
+        </div>
+
+        <div className="home-record__photo">
+          <PhotoFrame
+            src={photoSrc(PHOTOS.haldiRitual)}
+            srcSet={photoSrcSet(PHOTOS.haldiRitual)}
+            alt={PHOTOS.haldiRitual.alt}
+            width={PHOTOS.haldiRitual.width}
+            height={PHOTOS.haldiRitual.height}
+            aspectRatio="auto"
+            sizes="(max-width: 900px) 100vw, 46vw"
+          />
         </div>
       </div>
     </section>

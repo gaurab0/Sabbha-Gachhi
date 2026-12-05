@@ -4,8 +4,9 @@ import { PHOTOS, photoSrc, photoSrcSet } from "../../lib/photos";
 
 export function Hero() {
   return (
-    <section className="home-hero">
-      <div className="wrap shell home-hero__inner">
+    <section className="home-hero" data-enter>
+      <div className="wrap shell">
+        <div className="hero-text">
         <div className="home-hero__copy">
           <p className="kicker">Saurath · Madhubani · Ashadh</p>
           <h1>A family panji, opened for one purpose.</h1>
@@ -43,21 +44,7 @@ export function Hero() {
               priority
             />
           </div>
-          <div className="home-hero__inset">
-            <PhotoFrame
-              src={photoSrc(PHOTOS.haldiFamily)}
-              srcSet={photoSrcSet(PHOTOS.haldiFamily)}
-              alt={PHOTOS.haldiFamily.alt}
-              width={PHOTOS.haldiFamily.width}
-              height={PHOTOS.haldiFamily.height}
-              aspectRatio="1 / 1"
-              sizes="(max-width: 900px) 45vw, 20vw"
-            />
-          </div>
-          <p className="home-hero__stamp">
-            <span>The record is read</span>
-            <span>before the families meet</span>
-          </p>
+        </div>
         </div>
       </div>
     </section>
